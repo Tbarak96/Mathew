@@ -274,3 +274,56 @@ footer {
 .verdict-accurate-slow {
   color: var(--warn);
 }
+.diagnosis {
+  gap: 10px;
+}
+.diagnosis h3 {
+  margin: 0;
+}
+.finding {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.finding p {
+  margin: 0;
+}
+.finding button {
+  align-self: flex-start;
+}
+.tip {
+  background: #f1f6fb;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.test-banner {
+  background: #fff4d6;
+  border: 1px dashed var(--warn);
+  color: #6b4a00;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: 0;
+  text-align: center;
+}
+.test-button {
+  border-style: dashed;
+}
+.danger {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+}
+.confirm {
+  border: 1px solid var(--bad);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fff5f5;
+}
+.confirm p {
+  margin: 0;
+}

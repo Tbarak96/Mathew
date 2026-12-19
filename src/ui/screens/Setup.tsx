@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { SKILLS } from '../../curriculum/skills';
 import type { SessionConfig } from '../../app/session';
 import { t } from '../strings';
+import { TestBanner } from './TestBanner';
 
 const LENGTHS = [
   { id: '10', label: t.setup.items(10), config: { itemCount: 10 } },
@@ -10,7 +11,15 @@ const LENGTHS = [
   { id: '5m', label: t.setup.minutes(5), config: { durationMs: 5 * 60_000 } },
 ] as const;
 
-export function Setup({ onStart, onBack }: { onStart: (c: SessionConfig) => void; onBack: () => void }) {
+export function Setup({
+  test,
+  onStart,
+  onBack,
+}: {
+  test: boolean;
+  onStart: (c: SessionConfig) => void;
+  onBack: () => void;
+}) {
   const [skill, setSkill] = useState<string>('mixed');
   const [length, setLength] = useState<string>('20');
 
@@ -25,7 +34,8 @@ export function Setup({ onStart, onBack }: { onStart: (c: SessionConfig) => void
 
   return (
     <main class="screen">
-      <h2>{t.setup.title}</h2>
+      <h2>{test ? t.test.title : t.setup.title}</h2>
+      {test && <TestBanner />}
       <fieldset>
         <legend>{t.setup.skill}</legend>
         <label class="option">

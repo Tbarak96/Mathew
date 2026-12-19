@@ -6,6 +6,7 @@ import { APP_VERSION, download } from '../env';
 
 export function DataScreen({ store, onBack }: { store: HistoryStore; onBack: () => void }) {
   const [message, setMessage] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const today = () => new Date().toISOString().slice(0, 10);
 
   const exportJson = async () => {
@@ -25,6 +26,16 @@ export function DataScreen({ store, onBack }: { store: HistoryStore; onBack: () 
     if (!parsed.ok) return setMessage(t.data.importError(parsed.error));
     const r = await store.importData(parsed.data);
     setMessage(t.data.imported(r.attempts, r.sessions));
+  };
+
+  const reset = async () => {
+    try {
+      await store.clear();
+      setMessage(t.data.resetDone);
+    } catch {
+      setMessage(t.data.resetError);
+    }
+    setConfirming(false);
   };
 
   return (
@@ -52,6 +63,26 @@ export function DataScreen({ store, onBack }: { store: HistoryStore; onBack: () 
           />
         </label>
       </div>
+      {!confirming ? (
+        <button class="big" onClick={() => setConfirming(true)}>
+          {t.data.reset}
+        </button>
+      ) : (
+        <div class="confirm" role="alertdialog" aria-label={t.data.reset} data-testid="reset-confirm">
+          <p>{t.data.resetWarn}</p>
+          <button class="big" onClick={exportJson}>
+            {t.data.exportJson}
+          </button>
+          <div class="row">
+            <button class="big danger" onClick={reset}>
+              {t.data.resetConfirm}
+            </button>
+            <button class="big" onClick={() => setConfirming(false)}>
+              {t.data.cancel}
+            </button>
+          </div>
+        </div>
+      )}
       {message && (
         <p role="status" data-testid="data-message">
           {message}

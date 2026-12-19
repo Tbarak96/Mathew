@@ -5,6 +5,17 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.2.0] — Error diagnosis, targeted practice, test sessions
+
+### Added
+
+- Pedagogy engine: deterministic error classifiers (fact neighbour, n² as 2n, carry, borrow, partial
+  product, transposition, magnitude, wrong operation, slip). Tags are stored on each wrong try.
+- End-of-session diagnosis in plain Hebrew: likely cause (fact recall, technique, magnitude sense,
+  operation, slips, speed), examples, a concrete tip, and a "targeted practice" button.
+- Test session: runs in memory only, clearly marked, never saved or evaluated.
+- History reset on the data screen, with an in-app confirmation and a backup prompt.
+
 ## [0.1.1] — PM feedback from first use
 
 ### Changed

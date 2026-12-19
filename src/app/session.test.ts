@@ -70,6 +70,7 @@ describe('PracticeSession', () => {
     const item = s.next()!;
     const r1 = await s.submit('0');
     expect(r1).toMatchObject({ kind: 'answered', correct: false, done: false, tryIndex: 1 });
+    expect(r1.kind === 'answered' && r1.attempt.errorTags.length).toBeGreaterThan(0);
     expect(s.currentItem).toBe(item);
     expect(s.canSkip()).toBe(false);
     const r2 = await s.submit(String(item.answer.num));

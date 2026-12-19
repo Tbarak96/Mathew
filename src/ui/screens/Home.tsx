@@ -6,12 +6,13 @@ import { APP_VERSION } from '../env';
 interface Props {
   store: HistoryStore;
   onPractice: () => void;
+  onTest: () => void;
   onDiagnostic: () => void;
   onHistory: () => void;
   onData: () => void;
 }
 
-export function Home({ store, onPractice, onDiagnostic, onHistory, onData }: Props) {
+export function Home({ store, onPractice, onTest, onDiagnostic, onHistory, onData }: Props) {
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     store.loadAll().then((d) => setCount(new Set(d.attempts.map((a) => a.itemKey)).size));
@@ -37,6 +38,10 @@ export function Home({ store, onPractice, onDiagnostic, onHistory, onData }: Pro
         <button class="big" onClick={onData}>
           {t.home.data}
         </button>
+        <button class="big test-button" onClick={onTest}>
+          {t.home.test}
+        </button>
+        <p class="hint">{t.home.testHint}</p>
       </nav>
       <footer class="muted small">
         {count !== null && <span data-testid="total-attempts">{t.home.totals(count)}</span>}

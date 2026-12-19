@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { HistoryStore } from '../storage/store';
+import { createMemoryStore, type HistoryStore } from '../storage/store';
 import type { SessionConfig } from '../app/session';
 import { PracticeSession } from '../app/session';
 import { SKILLS } from '../curriculum/skills';
@@ -13,29 +13,30 @@ import { DataScreen } from './screens/Data';
 
 type Screen =
   | { name: 'home' }
-  | { name: 'setup' }
-  | { name: 'practice'; session: PracticeSession }
-  | { name: 'summary'; session: PracticeSession }
+  | { name: 'setup'; test: boolean }
+  | { name: 'practice'; session: PracticeSession; test: boolean }
+  | { name: 'summary'; session: PracticeSession; test: boolean }
   | { name: 'history' }
   | { name: 'data' };
 
 export function App({ store }: { store: HistoryStore }) {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
-  const [lastConfig, setLastConfig] = useState<SessionConfig | null>(null);
+  const [lastConfig, setLastConfig] = useState<{ config: SessionConfig; test: boolean } | null>(null);
 
   useEffect(() => window.scrollTo(0, 0), [screen.name]);
 
-  const start = async (config: SessionConfig) => {
-    setLastConfig(config);
+  /** A test session runs against a throw-away in-memory store: nothing is saved or evaluated. */
+  const start = async (config: SessionConfig, test = false) => {
+    setLastConfig({ config, test });
     const session = await PracticeSession.start(config, {
-      store,
+      store: test ? createMemoryStore() : store,
       clock: systemClock,
       seed: randomSeed(),
       newId,
       device: detectDevice(),
       appVersion: APP_VERSION,
     });
-    setScreen({ name: 'practice', session });
+    setScreen({ name: 'practice', session, test });
   };
 
   const home = () => setScreen({ name: 'home' });
@@ -45,7 +46,8 @@ export function App({ store }: { store: HistoryStore }) {
       return (
         <Home
           store={store}
-          onPractice={() => setScreen({ name: 'setup' })}
+          onPractice={() => setScreen({ name: 'setup', test: false })}
+          onTest={() => setScreen({ name: 'setup', test: true })}
           onDiagnostic={() =>
             start({ mode: 'diagnostic', skillIds: SKILLS.map((s) => s.id), itemsPerSkill: 5 })
           }
@@ -54,20 +56,27 @@ export function App({ store }: { store: HistoryStore }) {
         />
       );
     case 'setup':
-      return <Setup onStart={start} onBack={home} />;
+      return <Setup test={screen.test} onStart={(c) => start(c, screen.test)} onBack={home} />;
     case 'practice':
       return (
         <Practice
           key={screen.session.id}
           session={screen.session}
-          onDone={() => setScreen({ name: 'summary', session: screen.session })}
+          test={screen.test}
+          onDone={() => setScreen({ name: 'summary', session: screen.session, test: screen.test })}
         />
       );
     case 'summary':
       return (
         <Summary
           session={screen.session}
-          onAgain={lastConfig && lastConfig.mode === 'practice' ? () => start(lastConfig) : undefined}
+          test={screen.test}
+          onAgain={
+            lastConfig && lastConfig.config.mode === 'practice'
+              ? () => start(lastConfig.config, lastConfig.test)
+              : undefined
+          }
+          onPractice={(skillIds) => start({ mode: 'practice', skillIds, itemCount: 10 }, screen.test)}
           onHome={home}
         />
       );

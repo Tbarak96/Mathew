@@ -29,19 +29,19 @@ the first releases (P10).
 
 ## 2. Modules and dependency rules
 
-Implemented in v0.1: math, curriculum, analytics, storage, app (session service), ui. Pedagogy and
-adaptive arrive in v0.2/v0.3. Boundaries are enforced by ESLint and by `src/architecture.test.ts`.
+Implemented: math, curriculum, analytics, storage, app (session service), ui (v0.1); pedagogy
+(classifiers + diagnosis, v0.2.0). The adaptive engine arrives in v0.2.x. Boundaries are enforced by ESLint and by `src/architecture.test.ts`.
 
-| Module          | Folder           | Responsibility                                                                                   | May depend on               |
-| --------------- | ---------------- | ------------------------------------------------------------------------------------------------ | --------------------------- |
-| Math engine     | `src/math`       | Exact numbers (`Rational`), seeded PRNG, item generators, answer parsing, deterministic checking | nothing                     |
-| Knowledge map   | `src/curriculum` | Skill definitions, prerequisites (DAG), target times, mastery thresholds — mostly data           | nothing                     |
-| Pedagogy engine | `src/pedagogy`   | Strategies, hints, worked examples, deterministic error classifiers, remediation mapping         | math, curriculum            |
-| Adaptive engine | `src/adaptive`   | Learner model per skill, next-item policy, spaced-review scheduling                              | curriculum (types only)     |
-| Analytics       | `src/analytics`  | Pure aggregations over the attempt log                                                           | curriculum (types only)     |
-| Storage         | `src/storage`    | Append-only attempt log, schema versions/migrations, export/import                               | nothing (domain types only) |
-| Session service | `src/app`        | Orchestrates a session; the only place that wires engines together                               | all of the above            |
-| UI              | `src/ui`         | Screens and components                                                                           | app, analytics              |
+| Module          | Folder           | Responsibility                                                                                                                | May depend on               |
+| --------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Math engine     | `src/math`       | Exact numbers (`Rational`), seeded PRNG, item generators, answer parsing, deterministic checking                              | nothing                     |
+| Knowledge map   | `src/curriculum` | Skill definitions, prerequisites (DAG), target times, mastery thresholds — mostly data                                        | nothing                     |
+| Pedagogy engine | `src/pedagogy`   | Deterministic error classifiers, end-of-session diagnosis (cause → tip → targeted practice); strategies/worked examples later | math, curriculum, analytics |
+| Adaptive engine | `src/adaptive`   | Learner model per skill, next-item policy, spaced-review scheduling                                                           | curriculum (types only)     |
+| Analytics       | `src/analytics`  | Pure aggregations over the attempt log                                                                                        | curriculum (types only)     |
+| Storage         | `src/storage`    | Append-only attempt log, schema versions/migrations, export/import                                                            | nothing (domain types only) |
+| Session service | `src/app`        | Orchestrates a session; the only place that wires engines together                                                            | all of the above            |
+| UI              | `src/ui`         | Screens and components                                                                                                        | app, analytics              |
 
 Rules (enforced by an ESLint `no-restricted-imports` config and a CI test):
 
@@ -157,6 +157,9 @@ interface SessionEvent {
 - Backend: IndexedDB via the small `idb` wrapper. Writes happen per attempt (NF3).
 - Export: JSON (all events + schema version + app version) and CSV (one row per attempt).
 - Import: JSON, idempotent by event id; migrations run on load.
+- **Only exception to append-only:** a full reset that the learner starts from the data screen
+  (in-app confirmation + backup prompt). Nothing else ever deletes or edits events.
+- **Test sessions** use a throw-away in-memory store, so they never reach the log.
 
 ## 8. UI
 
