@@ -6,6 +6,7 @@ export const t = {
     practice: 'תרגול',
     diagnostic: 'אבחון פתיחה',
     diagnosticHint: '5 תרגילים בכל מיומנות, בלי משוב עד הסוף. מומלץ פעם אחת בהתחלה.',
+    syllabus: 'סילבוס והתקדמות',
     history: 'היסטוריה',
     data: 'ייצוא, ייבוא ואיפוס',
     test: 'סשן בדיקה (לא נשמר)',
@@ -15,7 +16,9 @@ export const t = {
   setup: {
     title: 'תרגול חדש',
     skill: 'מיומנות',
-    mixed: 'מעורב (כל המיומנויות)',
+    smart: 'תרגול חכם (לפי ההתקדמות שלך)',
+    smartHint: 'רוב התרגילים מהמיומנויות שבלמידה, חלק מהרמה הבאה שנפתחה, ומעט חזרה על מה שכבר נשלט.',
+    mixed: 'כל המיומנויות באקראי',
     length: 'אורך',
     items: (n: number) => `${n} תרגילים`,
     minutes: (n: number) => `${n} דקות`,
@@ -48,6 +51,7 @@ export const t = {
     skipped: 'דילגת',
     solvedAfter: (n: number) => `נפתר אחרי ${n} ניסיונות`,
     again: 'עוד סבב',
+    unlocked: (names: string) => `נפתחה רמה חדשה: ${names}. תרגילים ממנה ישולבו מעכשיו בתרגול החכם.`,
     home: 'למסך הבית',
   },
   history: {
@@ -124,6 +128,25 @@ export const t = {
       slip: 'להאט מעט. דיוק קודם למהירות, והמהירות תבוא.',
       speed: 'סבבים קצרים של 5 דקות במיומנות הזאת, כמה פעמים בשבוע.',
     } as Record<string, string>,
+  },
+  syllabus: {
+    title: 'סילבוס והתקדמות',
+    explain: (unlock: number, mastery: number) =>
+      `הציון (0–100) מחושב מ-20 התרגילים האחרונים בכל מיומנות: אחוז הדיוק בניסיון הראשון, עם הורדה של עד רבע על איטיות ביחס ליעד. בציון ${unlock} נפתחת הרמה הבאה ומשתלבת בתרגול החכם. בציון ${mastery} ומעלה, עם מספיק תרגילים, המיומנות נחשבת נשלטת ועוברת לחזרה.`,
+    overall: (mastered: number, active: number, available: number) =>
+      `נשלטו ${mastered} מתוך ${available} מיומנויות זמינות · ${active} בלמידה ובתרגול`,
+    states: {
+      locked: 'נעול',
+      unassessed: 'טרם נבדק',
+      learning: 'בלמידה',
+      practicing: 'בתרגול',
+      mastered: 'נשלט',
+    } as Record<string, string>,
+    score: 'ציון',
+    items: (n: number) => (n === 1 ? 'תרגיל אחד' : `${n} תרגילים`),
+    blockedBy: (unlock: number, names: string) => `ייפתח בציון ${unlock} ב: ${names}`,
+    planned: 'בקרוב',
+    release: (r: string) => `צפוי בגרסה ${r}`,
   },
   verdicts: {
     fluent: 'מדויק ומהיר',

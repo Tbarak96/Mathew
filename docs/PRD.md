@@ -86,8 +86,8 @@ Priority: **M** = MVP (v0.1), **N** = next releases, **L** = later.
 | F5  | History view: accuracy and median time per skill, per session, over time                                                                                                          | M                                                 |
 | F6  | Export full history to JSON (lossless) and CSV (analysis); import JSON                                                                                                            | M                                                 |
 | F7  | Installable, offline-capable, usable one-handed on iPhone                                                                                                                         | M                                                 |
-| F8  | Skill graph with prerequisites; mastery state per skill                                                                                                                           | N (v0.2)                                          |
-| F9  | Adaptive item selection (weakest-useful skill, difficulty, spaced review)                                                                                                         | N (v0.2)                                          |
+| F8  | Skill graph with prerequisites; mastery state per skill                                                                                                                           | N (v0.3.0: states + unlocking)                    |
+| F9  | Adaptive item selection (weakest-useful skill, difficulty, spaced review)                                                                                                         | N (v0.3.0: skill mix; difficulty + spacing later) |
 | F10 | Benchmark mode: fixed-blueprint tests with fresh items, no feedback until end                                                                                                     | N (v0.2)                                          |
 | F11 | Deterministic error classification (e.g. off-by-10, carry error, sign error)                                                                                                      | N (v0.2)                                          |
 | F12 | Strategy cards, hints and worked examples per skill                                                                                                                               | N (v0.3)                                          |
@@ -99,6 +99,7 @@ Priority: **M** = MVP (v0.1), **N** = next releases, **L** = later.
 | F18 | Test session: practise or check the app without saving or affecting evaluation                                                                                                    | M (v0.2.0)                                        |
 | F19 | Learner can reset all local history (with confirmation and backup prompt)                                                                                                         | M (v0.2.0)                                        |
 | F20 | Two session types: a short daily drill (15–20 min, fluency + spaced review) and a longer structured study session (topic learning, strategies, worked problems, error-log review) | N (drill v0.2, study session v0.3)                |
+| F21 | Syllabus view: domains → topics → skills with state and a 0–100 score per skill; next-level skills open at score 70 and mix into smart practice; planned topics shown             | N (v0.3.0)                                        |
 
 ## 7. Non-functional requirements
 

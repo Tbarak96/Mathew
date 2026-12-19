@@ -32,11 +32,13 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 
 ## v0.2 — Adaptive core
 
+- B-042 Syllabus progress view: domains → topics → skills, states, scores, planned topics (F21) — done 0.3.0
+
 | ID    | Item                                                                                                                                      | Serves  |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| B-020 | Learner model (EWMA accuracy/speed, Leitner retention) derived from log                                                                   | F8, P1  |
-| B-021 | Skill states + unlocking by prerequisites                                                                                                 | F8, P5  |
-| B-022 | Next-item policy (weak / review / new mix)                                                                                                | F9      |
+| B-020 | Learner model (windowed score: accuracy + speed) derived from log — done 0.3.0; Leitner retention later                                   | F8, P1  |
+| B-021 | Skill states + unlocking by prerequisites — done 0.3.0                                                                                    | F8, P5  |
+| B-022 | Next-item policy (weak / review / new mix) — done 0.3.0 (skill mix)                                                                       | F9      |
 | B-023 | Benchmark mode with fixed blueprints and fresh seeds                                                                                      | F10, P9 |
 | B-024 | Error classifiers for D1 (magnitude, carry/borrow, transposition, wrong operation, neighbouring times-table fact)                         | F11     | done |
 | B-027 | End-of-session diagnosis: likely cause of errors (magnitude sense, technique, fact recall, speed) and what to learn next, in plain Hebrew | F11, P4 | done |

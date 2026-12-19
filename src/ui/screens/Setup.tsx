@@ -17,19 +17,22 @@ export function Setup({
   onBack,
 }: {
   test: boolean;
-  onStart: (c: SessionConfig) => void;
+  onStart: (c: SessionConfig, smart: boolean) => void;
   onBack: () => void;
 }) {
-  const [skill, setSkill] = useState<string>('mixed');
+  const [skill, setSkill] = useState<string>('smart');
   const [length, setLength] = useState<string>('20');
 
   const start = () => {
     const len = LENGTHS.find((l) => l.id === length)!;
-    onStart({
-      mode: 'practice',
-      skillIds: skill === 'mixed' ? SKILLS.map((s) => s.id) : [skill],
-      ...len.config,
-    });
+    onStart(
+      {
+        mode: 'practice',
+        skillIds: skill === 'mixed' || skill === 'smart' ? SKILLS.map((s) => s.id) : [skill],
+        ...len.config,
+      },
+      skill === 'smart',
+    );
   };
 
   return (
@@ -38,6 +41,11 @@ export function Setup({
       {test && <TestBanner />}
       <fieldset>
         <legend>{t.setup.skill}</legend>
+        <label class="option">
+          <input type="radio" name="skill" checked={skill === 'smart'} onChange={() => setSkill('smart')} />
+          {t.setup.smart}
+        </label>
+        <p class="hint small">{t.setup.smartHint}</p>
         <label class="option">
           <input type="radio" name="skill" checked={skill === 'mixed'} onChange={() => setSkill('mixed')} />
           {t.setup.mixed}

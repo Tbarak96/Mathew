@@ -65,6 +65,7 @@ export default defineConfig({
         'src/storage/**',
         'src/curriculum/**',
         'src/pedagogy/**',
+        'src/adaptive/**',
         'src/app/**',
       ],
       exclude: ['**/*.test.ts', '**/*.snap', 'src/test-fixtures.ts'],

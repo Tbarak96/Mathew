@@ -8,11 +8,12 @@ interface Props {
   onPractice: () => void;
   onTest: () => void;
   onDiagnostic: () => void;
+  onSyllabus: () => void;
   onHistory: () => void;
   onData: () => void;
 }
 
-export function Home({ store, onPractice, onTest, onDiagnostic, onHistory, onData }: Props) {
+export function Home({ store, onPractice, onTest, onDiagnostic, onSyllabus, onHistory, onData }: Props) {
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     store.loadAll().then((d) => setCount(new Set(d.attempts.map((a) => a.itemKey)).size));
@@ -32,6 +33,9 @@ export function Home({ store, onPractice, onTest, onDiagnostic, onHistory, onDat
           {t.home.diagnostic}
         </button>
         <p class="hint">{t.home.diagnosticHint}</p>
+        <button class="big" onClick={onSyllabus}>
+          {t.home.syllabus}
+        </button>
         <button class="big" onClick={onHistory}>
           {t.home.history}
         </button>

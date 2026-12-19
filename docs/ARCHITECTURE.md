@@ -30,14 +30,14 @@ the first releases (P10).
 ## 2. Modules and dependency rules
 
 Implemented: math, curriculum, analytics, storage, app (session service), ui (v0.1); pedagogy
-(classifiers + diagnosis, v0.2.0). The adaptive engine arrives in v0.2.x. Boundaries are enforced by ESLint and by `src/architecture.test.ts`.
+(classifiers + diagnosis, v0.2.0); adaptive (learner model + smart mix, v0.3.0). Boundaries are enforced by ESLint and by `src/architecture.test.ts`.
 
 | Module          | Folder           | Responsibility                                                                                                                | May depend on               |
 | --------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | Math engine     | `src/math`       | Exact numbers (`Rational`), seeded PRNG, item generators, answer parsing, deterministic checking                              | nothing                     |
 | Knowledge map   | `src/curriculum` | Skill definitions, prerequisites (DAG), target times, mastery thresholds — mostly data                                        | nothing                     |
 | Pedagogy engine | `src/pedagogy`   | Deterministic error classifiers, end-of-session diagnosis (cause → tip → targeted practice); strategies/worked examples later | math, curriculum, analytics |
-| Adaptive engine | `src/adaptive`   | Learner model per skill, next-item policy, spaced-review scheduling                                                           | curriculum (types only)     |
+| Adaptive engine | `src/adaptive`   | Learner model per skill, next-item policy, spaced-review scheduling                                                           | curriculum, analytics       |
 | Analytics       | `src/analytics`  | Pure aggregations over the attempt log                                                                                        | curriculum (types only)     |
 | Storage         | `src/storage`    | Append-only attempt log, schema versions/migrations, export/import                                                            | nothing (domain types only) |
 | Session service | `src/app`        | Orchestrates a session; the only place that wires engines together                                                            | all of the above            |
@@ -97,17 +97,22 @@ Tests assert: graph is acyclic, all references resolve, every skill has ≥ 1 ge
 ## 5. Adaptive engine
 
 Starts deliberately simple and transparent (ADR-0002); upgraded only when the data shows a need.
+Implemented in `src/adaptive/model.ts` (v0.3.0); `src/app/progress.ts` wires it to storage and sessions.
 
-- **Learner model per skill** (recomputed from the event log, never stored as the source of truth):
-  - accuracy: exponentially weighted moving average (EWMA, α≈0.2)
-  - speed: EWMA of `responseMs / targetMedianMs` on correct answers
-  - retention: Leitner-style box (1, 2, 4, 8, 16, 32 days) updated on each review
-  - error profile: counts of error tags from the pedagogy classifier
-- **States**: `locked → learning → practicing → mastered → due-for-review`.
-  Unlocked when all prerequisites are at least `practicing`.
-- **Policy (v0.2)**: per session, ~60% weakest unlocked skills, ~25% due reviews, ~15% new skill.
-  Difficulty within a skill steps up after 3 fast correct answers, down after 2 errors.
-- **Later options** (only with evidence): Elo/Glicko item-learner ratings, BKT, FSRS for spacing.
+- **Skill score (0–100)**, derived from the log, never stored: over the last 20 items of the skill,
+  `score = 100 × firstTryAccuracy × (0.75 + 0.25 × min(1, targetMedian / medianCorrectTime))`.
+  It reads as "accuracy %, discounted by up to a quarter for slowness". No score below 5 items
+  (diagnose before adapting, PRD P11). A sliding window replaced the planned EWMA: same effect, easier
+  to explain ("your last 20 exercises").
+- **States**: `locked` (a prerequisite is below 70) → `unassessed` (open, < 5 items) → `learning`
+  (< 70) → `practicing` (70–89) → `mastered` (≥ 90 and at least the skill's `minAttempts` items).
+  A skill can be locked and still show a score (e.g. from the diagnostic).
+- **Unlocking**: a skill opens when every prerequisite scores ≥ 70 (PM's threshold). It then mixes into
+  smart practice before the current level is mastered, so topics progress in parallel.
+- **Smart mix** (per session): 60% focus (learning + practicing, weaker ⇒ more often, weight 110 − score),
+  25% next level (open but unassessed), 15% review (mastered). Empty buckets hand their share to the rest.
+- **Later options** (only with evidence): Leitner/FSRS spacing for review, difficulty steps within a
+  skill, Elo/BKT. Thresholds are constants in one file and are tuned on benchmark evidence.
 
 ## 6. Pedagogy engine
 

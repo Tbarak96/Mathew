@@ -327,3 +327,50 @@ footer {
 .confirm p {
   margin: 0;
 }
+.domain h3 {
+  margin: 0;
+}
+.topic h4 {
+  margin: 4px 0 8px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.skill-row {
+  border-top: 1px solid var(--border);
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.skill-row .hint {
+  margin: 0;
+}
+meter {
+  inline-size: 140px;
+  block-size: 10px;
+}
+.badge {
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.badge-learning {
+  color: var(--warn);
+  border-color: currentColor;
+}
+.badge-practicing {
+  color: var(--primary);
+  border-color: currentColor;
+}
+.badge-mastered {
+  color: var(--ok);
+  border-color: currentColor;
+}
+.unlocked {
+  border-inline-start: 4px solid var(--ok);
+  padding: 8px 12px;
+  background: var(--card);
+}

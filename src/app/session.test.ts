@@ -185,4 +185,37 @@ describe('PracticeSession', () => {
     await expect(PracticeSession.start({ mode: 'practice', skillIds: [] }, d)).rejects.toThrow();
     await expect(PracticeSession.start({ mode: 'practice', skillIds: ['X.Y.1'] }, d)).rejects.toThrow();
   });
+
+  it('smart session picks skills by weight and never picks a zero-weight skill', async () => {
+    const { deps: d } = deps();
+    const s = await PracticeSession.start(
+      {
+        mode: 'practice',
+        skillIds: ['A.MUL.1', 'A.ADD.1', 'A.SQR.1'],
+        skillWeights: { 'A.MUL.1': 0.8, 'A.ADD.1': 0.2, 'A.SQR.1': 0 },
+        itemCount: 200,
+      },
+      d,
+    );
+    const counts: Record<string, number> = {};
+    for (let i = 0; i < 200; i++) {
+      const item = s.next()!;
+      counts[item.skillId] = (counts[item.skillId] ?? 0) + 1;
+      await s.submit('0');
+      if (s.currentItem) {
+        await s.submit('1');
+        s.skip();
+      }
+    }
+    expect(counts['A.SQR.1']).toBeUndefined();
+    expect(counts['A.MUL.1']!).toBeGreaterThan(130);
+    expect(counts['A.ADD.1']!).toBeGreaterThan(20);
+  });
+
+  it('rejects weights that give every skill zero', async () => {
+    const { deps: d } = deps();
+    await expect(
+      PracticeSession.start({ mode: 'practice', skillIds: ['A.MUL.1'], skillWeights: { 'A.MUL.1': 0 } }, d),
+    ).rejects.toThrow();
+  });
 });

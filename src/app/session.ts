@@ -32,6 +32,8 @@ export interface SessionConfig {
   durationMs?: number;
   /** Diagnostic: fixed number of items per skill, in skill order. */
   itemsPerSkill?: number;
+  /** Smart session: probability of each skill (from the adaptive engine). Missing skills get 0. */
+  skillWeights?: Record<string, number>;
 }
 
 export interface SessionDeps {
@@ -77,6 +79,8 @@ export class PracticeSession {
   ) {
     if (config.skillIds.length === 0) throw new Error('at least one skill required');
     config.skillIds.forEach(getSkill);
+    if (config.skillWeights && !config.skillIds.some((id) => (config.skillWeights![id] ?? 0) > 0))
+      throw new Error('skill weights must give some skill a positive weight');
     this.config = config;
     this.id = deps.newId();
     this.rng = createRng(deps.seed);
@@ -141,9 +145,7 @@ export class PracticeSession {
   next(): Item | null {
     if (this.current) return this.current;
     if (this.isFinished()) return null;
-    const skillId = this.plan
-      ? this.plan[this.completed]!
-      : this.config.skillIds[this.rng.int(0, this.config.skillIds.length - 1)]!;
+    const skillId = this.plan ? this.plan[this.completed]! : this.pickSkill();
     const gens = getSkill(skillId).generators;
     const gen = getGenerator(gens[this.rng.int(0, gens.length - 1)]!);
     // Avoid repeating any prompt already seen in this session (AC4); small pools may still repeat,
@@ -216,6 +218,19 @@ export class PracticeSession {
   skip(): void {
     if (!this.canSkip()) throw new Error('cannot skip yet');
     this.finishItem();
+  }
+
+  private pickSkill(): string {
+    const ids = this.config.skillIds;
+    const w = this.config.skillWeights;
+    if (!w) return ids[this.rng.int(0, ids.length - 1)]!;
+    const total = ids.reduce((s, id) => s + (w[id] ?? 0), 0);
+    let r = this.rng.next() * total;
+    for (const id of ids) {
+      r -= w[id] ?? 0;
+      if (r < 0) return id;
+    }
+    return ids.filter((id) => (w[id] ?? 0) > 0).at(-1) ?? ids[0]!;
   }
 
   private finishItem(): void {
