@@ -54,4 +54,6 @@ npm run build     # production build
 - Never commit personal details about the learner (age, grades, health, schedule, contact info).
 - Learning data stays in the browser; never add servers, analytics, trackers, or third-party scripts/fonts.
 - Never commit secrets; CI runs a secret scan (gitleaks).
+- Before opening a PR, run the `security-officer` subagent (`.claude/agents/security-officer.md`) and
+  fix every FAIL finding. See `docs/SECURITY.md`.
 - Keep the Content-Security-Policy strict (`connect-src 'self'`); any relaxation needs an ADR.
