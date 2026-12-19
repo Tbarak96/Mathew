@@ -1,6 +1,6 @@
 # ADR-0004: Back up learning history to the learner's own cloud drive
 
-- Status: Proposed (direction chosen by the PM: own Google Drive, no backend; mechanism pending)
+- Status: Accepted (option 1; the PM delegated the choice of mechanism)
 - Date: 2026-12-19
 
 ## Context
@@ -28,8 +28,12 @@ for now, possibly upgraded to real sync later. Constraints: no backend (ADR-0001
 
 ## Decision
 
-Pending the PM's choice between options 1 and 2. Recommendation: option 1 now (keeps the privacy
-envelope intact and solves data loss), option 2 only if manual backups prove to be real friction.
+Option 1, shipped in v0.3.1: "Back up now" on the data screen (share sheet on phones, save dialog on
+desktop Chromium, download elsewhere), last-backup time kept in a small IndexedDB `meta` store (DB v2;
+event stores unchanged), and a home-screen reminder when there is history and no backup for 7 days.
+The data screen also shows whether the browser granted persistent storage and warns that clearing site
+data deletes history. Option 2 is reconsidered only if manual backups prove to be real friction; the
+Claude Drive connector cannot help here because it gives Claude, not the web app, access to Drive.
 
 ## Consequences
 

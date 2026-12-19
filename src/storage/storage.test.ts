@@ -21,6 +21,15 @@ describe.each(factories)('%s store', (_, make) => {
     expect(all.sessions).toHaveLength(1);
   });
 
+  it('remembers the last backup time, and keeps it across a history reset', async () => {
+    const store = await make();
+    expect(await store.getLastBackup()).toBeNull();
+    await store.setLastBackup('2027-01-02T10:00:00.000Z');
+    await store.setLastBackup('2027-01-03T10:00:00.000Z');
+    await store.clear();
+    expect(await store.getLastBackup()).toBe('2027-01-03T10:00:00.000Z');
+  });
+
   it('refuses to overwrite an existing event (append-only)', async () => {
     const store = await make();
     await store.appendAttempt(attempt());
@@ -145,11 +154,30 @@ describe('schema migration v1 → v2', () => {
     const name = `migrate-${dbCounter++}`;
     const { openDB } = await import('idb');
     const store = await openIndexedDbStore(name);
-    const db = await openDB(name, 1);
+    const db = await openDB(name);
     await db.add('attempts', v1());
     const loaded = await store.loadAll();
     expect(loaded.attempts[0]).toMatchObject({ schemaVersion: 2, itemKey: 'old', tryIndex: 1 });
     expect((await db.get('attempts', 'old')).schemaVersion).toBe(1);
     db.close();
+  });
+
+  it('upgrades an existing v1 database to v2 without touching stored events', async () => {
+    const name = `upgrade-${dbCounter++}`;
+    const { openDB } = await import('idb');
+    const old = await openDB(name, 1, {
+      upgrade(d) {
+        const a = d.createObjectStore('attempts', { keyPath: 'id' });
+        a.createIndex('ts', 'ts');
+        a.createIndex('sessionId', 'sessionId');
+        d.createObjectStore('sessions', { keyPath: 'id' });
+      },
+    });
+    await old.add('attempts', attempt({ id: 'kept' }));
+    old.close();
+    const store = await openIndexedDbStore(name);
+    expect((await store.loadAll()).attempts.map((a) => a.id)).toEqual(['kept']);
+    await store.setLastBackup('2027-01-01T00:00:00.000Z');
+    expect(await store.getLastBackup()).toBe('2027-01-01T00:00:00.000Z');
   });
 });

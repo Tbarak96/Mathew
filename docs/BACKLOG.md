@@ -38,7 +38,7 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 - B-045 Syllabus: collapse/expand domains and topics (F21) — todo, bundle with next release
 - B-046 Floating back button that stays visible while scrolling, on long screens (P13) — todo, bundle with next release
 - B-047 Learning screen per topic: short explanation, technique and worked example; optional before practice, and suggested automatically on repeated errors (pairs with B-043) (F12, P4) — todo
-- B-048 Data safety: show on the data screen whether the browser granted persistent storage (already requested via `navigator.storage.persist`), warn that clearing site data deletes history, and pull B-026 (backup reminder) forward; cross-device sync pending a PM decision (F17) — todo
+- B-048 Data safety: show on the data screen whether the browser granted persistent storage (already requested via `navigator.storage.persist`), warn that clearing site data deletes history, and pull B-026 (backup reminder) forward (F17) — done 0.3.1
 - B-049 Backup to the learner's own Google Drive (PM decision; mechanism per ADR-0004) (F6, F17) — todo
 
 | ID    | Item                                                                                                                                      | Serves  |
@@ -51,7 +51,7 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 | B-027 | End-of-session diagnosis: likely cause of errors (magnitude sense, technique, fact recall, speed) and what to learn next, in plain Hebrew | F11, P4 | done |
 | B-028 | "Practice this" button: targeted drill generated from the diagnosis (feeds adaptation)                                                    | F9      | done |
 | B-025 | Simulated-learner test harness                                                                                                            | F9      |
-| B-026 | Export reminder every 7 days                                                                                                              | R2      |
+| B-026 | Export reminder every 7 days — done 0.3.1                                                                                                 | R2      |
 
 ## v0.2.0 — also delivered
 

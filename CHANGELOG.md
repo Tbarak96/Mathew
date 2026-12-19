@@ -5,6 +5,21 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.3.1] — Backup to your own Google Drive
+
+### Added
+
+- "Back up now" on the data screen: saves the full history file where you choose (desktop: pick the
+  Google Drive folder in the save dialog; iPhone: share sheet → Save to Files → Google Drive). Restore on
+  any device with "Import JSON". ADR-0004.
+- Home-screen reminder when there is history and no backup in the last 7 days.
+- Data screen shows the last backup date, whether the browser granted persistent storage, and warns that
+  clearing site data deletes history.
+
+### Changed
+
+- IndexedDB v2: new `meta` store for the last backup time; stored events untouched.
+
 ## [0.3.0] — Syllabus progress and smart practice
 
 ### Added

@@ -161,7 +161,10 @@ interface SessionEvent {
 }
 ```
 
-- Backend: IndexedDB via the small `idb` wrapper. Writes happen per attempt (NF3).
+- Backend: IndexedDB via the small `idb` wrapper. Writes happen per attempt (NF3). DB v2 adds a
+  `meta` store holding only the last backup time (not an event; event stores unchanged).
+- Backup (ADR-0004): the JSON export saved to a place the learner picks (e.g. a Google Drive folder),
+  plus a 7-day reminder. The app itself never sends data anywhere.
 - Export: JSON (all events + schema version + app version) and CSV (one row per attempt).
 - Import: JSON, idempotent by event id; migrations run on load.
 - **Only exception to append-only:** a full reset that the learner starts from the data screen

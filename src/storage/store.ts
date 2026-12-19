@@ -10,18 +10,25 @@ export interface HistoryStore {
   /** Adds events whose ids are not stored yet. Returns how many were added. */
   importData(data: HistoryData): Promise<{ attempts: number; sessions: number }>;
   clear(): Promise<void>;
+  /** When the learner last saved a backup file (ISO time), or null. Not part of the event log. */
+  getLastBackup(): Promise<string | null>;
+  setLastBackup(iso: string): Promise<void>;
 }
 
 const DB_NAME = 'mathew';
-const DB_VERSION = 1;
+/** v1: attempts + sessions. v2: adds a small `meta` store (last backup time). Event stores unchanged. */
+const DB_VERSION = 2;
 
 export async function openIndexedDbStore(name = DB_NAME): Promise<HistoryStore> {
   const db: IDBPDatabase = await openDB(name, DB_VERSION, {
-    upgrade(d) {
-      const attempts = d.createObjectStore('attempts', { keyPath: 'id' });
-      attempts.createIndex('ts', 'ts');
-      attempts.createIndex('sessionId', 'sessionId');
-      d.createObjectStore('sessions', { keyPath: 'id' });
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) {
+        const attempts = d.createObjectStore('attempts', { keyPath: 'id' });
+        attempts.createIndex('ts', 'ts');
+        attempts.createIndex('sessionId', 'sessionId');
+        d.createObjectStore('sessions', { keyPath: 'id' });
+      }
+      if (oldVersion < 2) d.createObjectStore('meta');
     },
   });
 
@@ -66,6 +73,13 @@ export async function openIndexedDbStore(name = DB_NAME): Promise<HistoryStore> 
       await db.clear('attempts');
       await db.clear('sessions');
     },
+    async getLastBackup() {
+      const v: unknown = await db.get('meta', 'lastBackup');
+      return typeof v === 'string' ? v : null;
+    },
+    async setLastBackup(iso) {
+      await db.put('meta', iso, 'lastBackup');
+    },
   };
 }
 
@@ -73,6 +87,7 @@ export async function openIndexedDbStore(name = DB_NAME): Promise<HistoryStore> 
 export function createMemoryStore(): HistoryStore {
   const attempts = new Map<string, AttemptEvent>();
   const sessions = new Map<string, SessionEvent>();
+  let lastBackup: string | null = null;
   const addOnce = <T extends { id: string }>(m: Map<string, T>, x: T): void => {
     if (m.has(x.id)) throw new Error(`duplicate id ${x.id}`);
     m.set(x.id, x);
@@ -108,6 +123,12 @@ export function createMemoryStore(): HistoryStore {
     async clear() {
       attempts.clear();
       sessions.clear();
+    },
+    async getLastBackup() {
+      return lastBackup;
+    },
+    async setLastBackup(iso) {
+      lastBackup = iso;
     },
   };
 }
