@@ -1,4 +1,5 @@
 import { SCHEMA_VERSION, type AttemptEvent, type HistoryData, type SessionEvent } from './events';
+import { SUPPORTED_SCHEMA_VERSIONS, migrateAttempt, migrateSession } from './migrate';
 
 export interface ExportFile extends HistoryData {
   format: 'mathew-history';
@@ -26,7 +27,7 @@ const byKey =
 
 export type ImportResult = { ok: true; data: HistoryData } | { ok: false; error: string };
 
-/** Parse and validate an export file. Older schema versions would be migrated here. */
+/** Parse and validate an export file. Older schema versions are migrated first. */
 export function parseExportJson(text: string): ImportResult {
   let raw: unknown;
   try {
@@ -36,17 +37,19 @@ export function parseExportJson(text: string): ImportResult {
   }
   if (!isObject(raw) || raw.format !== 'mathew-history')
     return { ok: false, error: 'not a Mathew export file' };
-  if (raw.schemaVersion !== SCHEMA_VERSION)
+  if (!SUPPORTED_SCHEMA_VERSIONS.includes(raw.schemaVersion as number))
     return { ok: false, error: `unsupported schema version ${String(raw.schemaVersion)}` };
   if (!Array.isArray(raw.attempts) || !Array.isArray(raw.sessions))
     return { ok: false, error: 'missing data' };
-  const badAttempt = raw.attempts.findIndex((a) => !isAttempt(a));
+  const attempts: unknown[] = raw.attempts.map((a: unknown) => (isObject(a) ? migrateAttempt(a) : a));
+  const sessions: unknown[] = raw.sessions.map((x: unknown) => (isObject(x) ? migrateSession(x) : x));
+  const badAttempt = attempts.findIndex((a) => !isAttempt(a));
   if (badAttempt >= 0) return { ok: false, error: `invalid attempt at index ${badAttempt}` };
-  const badSession = raw.sessions.findIndex((s) => !isSession(s));
+  const badSession = sessions.findIndex((x) => !isSession(x));
   if (badSession >= 0) return { ok: false, error: `invalid session at index ${badSession}` };
   return {
     ok: true,
-    data: { attempts: raw.attempts as AttemptEvent[], sessions: raw.sessions as SessionEvent[] },
+    data: { attempts: attempts as AttemptEvent[], sessions: sessions as SessionEvent[] },
   };
 }
 
@@ -73,6 +76,9 @@ function isAttempt(x: unknown): x is AttemptEvent {
     x.responseMs >= 0 &&
     isFiniteNumber(x.seed) &&
     isFiniteNumber(x.generatorVersion) &&
+    typeof x.itemKey === 'string' &&
+    Number.isInteger(x.tryIndex) &&
+    (x.tryIndex as number) >= 1 &&
     typeof x.id === 'string' &&
     typeof x.sessionId === 'string' &&
     typeof x.ts === 'string' &&
@@ -114,6 +120,8 @@ export const CSV_COLUMNS = [
   'device',
   'app_version',
   'attempt_id',
+  'item_key',
+  'try_index',
 ] as const;
 
 function csvCell(v: string | number | boolean): string {
@@ -144,6 +152,8 @@ export function toCsv(attempts: readonly AttemptEvent[]): string {
         a.device,
         a.appVersion,
         a.id,
+        a.itemKey,
+        a.tryIndex,
       ]
         .map(csvCell)
         .join(','),

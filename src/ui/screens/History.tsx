@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { HistoryStore } from '../../storage/store';
-import { skillHistory, type SkillHistory } from '../../analytics/stats';
+import { skillHistory, verdict, type SkillHistory } from '../../analytics/stats';
 import { SKILLS, getSkill } from '../../curriculum/skills';
 import { t } from '../strings';
 import { Sparkline } from './Sparkline';
@@ -11,7 +11,7 @@ export function History({ store, onBack }: { store: HistoryStore; onBack: () => 
     store.loadAll().then((d) => setRows(SKILLS.map((s) => skillHistory(d.attempts, s.id))));
   }, [store]);
 
-  const any = rows?.some((r) => r.attempts > 0);
+  const any = rows?.some((r) => r.items > 0);
   return (
     <main class="screen">
       <h2>{t.history.title}</h2>
@@ -25,6 +25,7 @@ export function History({ store, onBack }: { store: HistoryStore; onBack: () => 
                 <th>{t.history.attempts}</th>
                 <th>{t.history.accuracy}</th>
                 <th>{t.history.medianVsTarget}</th>
+                <th>{t.history.verdict}</th>
                 <th>{t.history.trend}</th>
               </tr>
             </thead>
@@ -32,15 +33,20 @@ export function History({ store, onBack }: { store: HistoryStore; onBack: () => 
               {rows.map((r) => {
                 const skill = getSkill(r.skillId);
                 const met = r.medianCorrectMs !== null && r.medianCorrectMs <= skill.targetMedianMs;
+                const v = verdict(r, {
+                  accuracy: skill.mastery.accuracy,
+                  targetMedianMs: skill.targetMedianMs,
+                });
                 return (
-                  <tr key={r.skillId} class={r.attempts === 0 ? 'muted' : ''}>
+                  <tr key={r.skillId} class={r.items === 0 ? 'muted' : ''}>
                     <td>{skill.name}</td>
-                    <td class="num">{r.attempts}</td>
+                    <td class="num">{r.items}</td>
                     <td class="num">{t.percent(r.accuracy)}</td>
                     <td class="num">
                       <span class={met ? 'ok' : ''}>{t.seconds(r.medianCorrectMs)}</span>
                       <span class="muted"> / {t.seconds(skill.targetMedianMs)}</span>
                     </td>
+                    <td class={`verdict-${v}`}>{t.verdicts[v]}</td>
                     <td>
                       <Sparkline
                         values={r.trend.map((p) => p.medianCorrectMs)}

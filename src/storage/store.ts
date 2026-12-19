@@ -1,5 +1,6 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import type { AttemptEvent, HistoryData, SessionEvent } from './events';
+import { migrateAttempt, migrateSession } from './migrate';
 
 /** Persistence port. The attempt log is append-only. */
 export interface HistoryStore {
@@ -46,10 +47,14 @@ export async function openIndexedDbStore(name = DB_NAME): Promise<HistoryStore> 
     },
     async loadAll() {
       const [attempts, sessions] = await Promise.all([
-        db.getAllFromIndex('attempts', 'ts') as Promise<AttemptEvent[]>,
-        db.getAll('sessions') as Promise<SessionEvent[]>,
+        db.getAllFromIndex('attempts', 'ts'),
+        db.getAll('sessions'),
       ]);
-      return { attempts, sessions };
+      // Stored events are never rewritten; older schema versions are upgraded on read.
+      return {
+        attempts: attempts.map((a: Record<string, unknown>) => migrateAttempt(a) as unknown as AttemptEvent),
+        sessions: sessions.map((x: Record<string, unknown>) => migrateSession(x) as unknown as SessionEvent),
+      };
     },
     async importData(data) {
       return {

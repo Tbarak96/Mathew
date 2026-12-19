@@ -5,6 +5,19 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.1.1] — PM feedback from first use
+
+### Changed
+
+- A wrong answer no longer reveals the correct one: the field clears and the learner tries again.
+  After 2 wrong tries a "skip" button appears (still without revealing the answer).
+- Every try is stored as its own event (schema v2: `itemKey`, `tryIndex`); v1 data is migrated on
+  read and on import, never rewritten.
+- Accuracy is now first-try accuracy; speed is the median of first-try correct answers; failed tries
+  and unsolved items are counted.
+- Session summary and history show a combined accuracy + speed verdict per skill
+  (fluent / accurate but slow / fast but inaccurate / needs work).
+
 ## [0.1.0] — MVP (pending PM acceptance)
 
 ### Added

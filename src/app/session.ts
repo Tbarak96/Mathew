@@ -44,7 +44,11 @@ export interface SessionDeps {
 
 export type SubmitResult =
   | { kind: 'invalid'; reason: 'empty' | 'invalid' }
-  | { kind: 'answered'; correct: boolean; correctAnswer: string; attempt: AttemptEvent };
+  /** `done` is true when the item is finished (correct, or diagnostic). Wrong practice answers stay open for another try. */
+  | { kind: 'answered'; correct: boolean; done: boolean; tryIndex: number; attempt: AttemptEvent };
+
+/** Number of wrong tries after which the UI offers to skip the item. */
+export const SKIP_AFTER_FAILED_TRIES = 2;
 
 /**
  * Orchestrates one practice session: picks items, measures time, checks answers and persists each
@@ -57,7 +61,13 @@ export class PracticeSession {
   private readonly rng: Rng;
   private readonly startedAtMs: number;
   private current: Item | null = null;
+  private currentKey = '';
+  private currentTries = 0;
   private shownAtMs = 0;
+  /** Items finished (solved, skipped, or answered once in diagnostic mode). */
+  private completed = 0;
+  private readonly seenPrompts = new Set<string>();
+  private lastPrompt: string | undefined;
   private plan: string[] | null; // diagnostic: skill per item
 
   private constructor(
@@ -99,6 +109,16 @@ export class PracticeSession {
     return this.current;
   }
 
+  /** Items finished so far. */
+  get completedItems(): number {
+    return this.completed;
+  }
+
+  /** Wrong tries on the current item. */
+  get currentFailedTries(): number {
+    return this.currentTries;
+  }
+
   get totalItems(): number | null {
     if (this.plan) return this.plan.length;
     return this.config.itemCount ?? null;
@@ -110,8 +130,8 @@ export class PracticeSession {
 
   isFinished(): boolean {
     if (this.current) return false;
-    if (this.plan) return this.attempts.length >= this.plan.length;
-    if (this.config.itemCount !== undefined && this.attempts.length >= this.config.itemCount) return true;
+    if (this.plan) return this.completed >= this.plan.length;
+    if (this.config.itemCount !== undefined && this.completed >= this.config.itemCount) return true;
     if (this.config.durationMs !== undefined && this.elapsedMs >= this.config.durationMs) return true;
     return false;
   }
@@ -121,23 +141,30 @@ export class PracticeSession {
     if (this.current) return this.current;
     if (this.isFinished()) return null;
     const skillId = this.plan
-      ? this.plan[this.attempts.length]!
+      ? this.plan[this.completed]!
       : this.config.skillIds[this.rng.int(0, this.config.skillIds.length - 1)]!;
     const gens = getSkill(skillId).generators;
     const gen = getGenerator(gens[this.rng.int(0, gens.length - 1)]!);
     // Avoid repeating any prompt already seen in this session (AC4); small pools may still repeat,
     // but never twice in a row.
-    const seen = new Set(this.attempts.map((a) => a.prompt));
-    const previous = this.attempts.at(-1)?.prompt;
     let item = makeItem(gen, this.rng.uint32());
-    for (let tries = 0; tries < 20 && seen.has(item.prompt); tries++) item = makeItem(gen, this.rng.uint32());
-    while (item.prompt === previous) item = makeItem(gen, this.rng.uint32());
+    for (let tries = 0; tries < 20 && this.seenPrompts.has(item.prompt); tries++)
+      item = makeItem(gen, this.rng.uint32());
+    while (item.prompt === this.lastPrompt) item = makeItem(gen, this.rng.uint32());
+    this.seenPrompts.add(item.prompt);
+    this.lastPrompt = item.prompt;
     this.current = item;
+    this.currentKey = this.deps.newId();
+    this.currentTries = 0;
     this.shownAtMs = this.deps.clock.now();
     return item;
   }
 
-  /** Checks the typed answer. Unparseable input is rejected without recording an attempt. */
+  /**
+   * Checks the typed answer. Unparseable input is rejected without recording anything.
+   * In practice mode a wrong answer keeps the item open for another try (the correct answer is not
+   * revealed); the timer restarts for the next try. In diagnostic mode every item gets one try.
+   */
   async submit(input: string): Promise<SubmitResult> {
     const item = this.current;
     if (!item) throw new Error('no item to answer');
@@ -145,10 +172,13 @@ export class PracticeSession {
     if (!parsed.ok) return { kind: 'invalid', reason: parsed.error };
     const now = this.deps.clock.now();
     const correct = checkAnswer(item, parsed.value);
+    const tryIndex = this.currentTries + 1;
     const attempt: AttemptEvent = {
       schemaVersion: SCHEMA_VERSION,
       id: this.deps.newId(),
       sessionId: this.id,
+      itemKey: this.currentKey,
+      tryIndex,
       ts: new Date(now).toISOString(),
       mode: this.config.mode,
       skillId: item.skillId,
@@ -165,9 +195,31 @@ export class PracticeSession {
       device: this.deps.device,
       appVersion: this.deps.appVersion,
     };
-    await this.deps.store.appendAttempt(attempt); // persist before advancing (AC6)
+    await this.deps.store.appendAttempt(attempt); // persist before anything else (AC6)
     this.attempts.push(attempt);
+    const done = correct || this.config.mode === 'diagnostic';
+    if (done) this.finishItem();
+    else {
+      this.currentTries = tryIndex;
+      this.shownAtMs = now;
+    }
+    return { kind: 'answered', correct, done, tryIndex, attempt };
+  }
+
+  /** Can the current item be skipped? Only after enough wrong tries. */
+  canSkip(): boolean {
+    return this.current !== null && this.currentTries >= SKIP_AFTER_FAILED_TRIES;
+  }
+
+  /** Gives up on the current item without revealing its answer. Its tries stay recorded. */
+  skip(): void {
+    if (!this.canSkip()) throw new Error('cannot skip yet');
+    this.finishItem();
+  }
+
+  private finishItem(): void {
     this.current = null;
-    return { kind: 'answered', correct, correctAnswer: attempt.correctAnswer, attempt };
+    this.currentTries = 0;
+    this.completed++;
   }
 }

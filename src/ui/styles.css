@@ -261,3 +261,16 @@ footer {
     font-size: 0.85rem;
   }
 }
+.center {
+  text-align: center;
+}
+.verdict-fluent {
+  color: var(--ok);
+}
+.verdict-needs-work,
+.verdict-fast-inaccurate {
+  color: var(--bad);
+}
+.verdict-accurate-slow {
+  color: var(--warn);
+}

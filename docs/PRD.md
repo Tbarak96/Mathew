@@ -73,25 +73,25 @@ visible progress matter; strategies must be explicit, not assumed.
 
 Priority: **M** = MVP (v0.1), **N** = next releases, **L** = later.
 
-| ID  | Requirement                                                                                                                                      | Priority                                          |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| F1  | Generate arithmetic exercises from parameterized, seeded generators                                                                              | M                                                 |
-| F2  | Accept numeric answers (integers in MVP; decimals/fractions later) and verify deterministically                                                  | M                                                 |
-| F3  | Timed practice session: per-item response time, immediate feedback, session summary                                                              | M                                                 |
-| F4  | Persist every attempt locally in an append-only log                                                                                              | M                                                 |
-| F5  | History view: accuracy and median time per skill, per session, over time                                                                         | M                                                 |
-| F6  | Export full history to JSON (lossless) and CSV (analysis); import JSON                                                                           | M                                                 |
-| F7  | Installable, offline-capable, usable one-handed on iPhone                                                                                        | M                                                 |
-| F8  | Skill graph with prerequisites; mastery state per skill                                                                                          | N (v0.2)                                          |
-| F9  | Adaptive item selection (weakest-useful skill, difficulty, spaced review)                                                                        | N (v0.2)                                          |
-| F10 | Benchmark mode: fixed-blueprint tests with fresh items, no feedback until end                                                                    | N (v0.2)                                          |
-| F11 | Deterministic error classification (e.g. off-by-10, carry error, sign error)                                                                     | N (v0.2)                                          |
-| F12 | Strategy cards, hints and worked examples per skill                                                                                              | N (v0.3)                                          |
-| F13 | Fractions, decimals, percents, estimation                                                                                                        | N (v0.3)                                          |
-| F14 | Number properties, algebra, word problems, statistics, counting/probability                                                                      | N (v0.4–v0.6)                                     |
-| F15 | GMAT-style multiple-choice problem sets with pacing (21 items / 45 min)                                                                          | N (v0.6)                                          |
-| F16 | External practice log: record results from official GMAT materials (source, question id, topic, time, correct, error type) without question text | N (v0.3)                                          |
-| F17 | Cross-device sync                                                                                                                                | L — only if export/import proves painful (see Q6) |
+| ID  | Requirement                                                                                                                                                         | Priority                                          |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| F1  | Generate arithmetic exercises from parameterized, seeded generators                                                                                                 | M                                                 |
+| F2  | Accept numeric answers (integers in MVP; decimals/fractions later) and verify deterministically                                                                     | M                                                 |
+| F3  | Timed practice session: per-try response time, immediate feedback **without revealing the answer**, retry until correct (skip after 2 wrong tries), session summary | M                                                 |
+| F4  | Persist every attempt locally in an append-only log                                                                                                                 | M                                                 |
+| F5  | History view: accuracy and median time per skill, per session, over time                                                                                            | M                                                 |
+| F6  | Export full history to JSON (lossless) and CSV (analysis); import JSON                                                                                              | M                                                 |
+| F7  | Installable, offline-capable, usable one-handed on iPhone                                                                                                           | M                                                 |
+| F8  | Skill graph with prerequisites; mastery state per skill                                                                                                             | N (v0.2)                                          |
+| F9  | Adaptive item selection (weakest-useful skill, difficulty, spaced review)                                                                                           | N (v0.2)                                          |
+| F10 | Benchmark mode: fixed-blueprint tests with fresh items, no feedback until end                                                                                       | N (v0.2)                                          |
+| F11 | Deterministic error classification (e.g. off-by-10, carry error, sign error)                                                                                        | N (v0.2)                                          |
+| F12 | Strategy cards, hints and worked examples per skill                                                                                                                 | N (v0.3)                                          |
+| F13 | Fractions, decimals, percents, estimation                                                                                                                           | N (v0.3)                                          |
+| F14 | Number properties, algebra, word problems, statistics, counting/probability                                                                                         | N (v0.4–v0.6)                                     |
+| F15 | GMAT-style multiple-choice problem sets with pacing (21 items / 45 min)                                                                                             | N (v0.6)                                          |
+| F16 | External practice log: record results from official GMAT materials (source, question id, topic, time, correct, error type) without question text                    | N (v0.3)                                          |
+| F17 | Cross-device sync                                                                                                                                                   | L — only if export/import proves painful (see Q6) |
 
 ## 7. Non-functional requirements
 

@@ -1,13 +1,21 @@
-export const SCHEMA_VERSION = 1 as const;
+/**
+ * v1: one event per answered item.
+ * v2: one event per *try*; `itemKey` groups the tries of one presented item, `tryIndex` is 1-based.
+ */
+export const SCHEMA_VERSION = 2 as const;
 
 export type Mode = 'practice' | 'diagnostic';
 export type Device = 'desktop' | 'mobile';
 
-/** One answered item. Append-only; never mutated. */
+/** One try at an item. Append-only; never mutated. */
 export interface AttemptEvent {
   schemaVersion: typeof SCHEMA_VERSION;
   id: string;
   sessionId: string;
+  /** Same for all tries of one presented item. */
+  itemKey: string;
+  /** 1 for the first try, 2 for the second… */
+  tryIndex: number;
   ts: string; // ISO-8601, time of submit
   mode: Mode;
   skillId: string;
