@@ -29,9 +29,13 @@ export function DataScreen({ store, onBack }: { store: HistoryStore; onBack: () 
   };
 
   const reset = async () => {
-    await store.clear();
+    try {
+      await store.clear();
+      setMessage(t.data.resetDone);
+    } catch {
+      setMessage(t.data.resetError);
+    }
     setConfirming(false);
-    setMessage(t.data.resetDone);
   };
 
   return (
