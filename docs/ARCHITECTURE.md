@@ -177,7 +177,19 @@ interface SessionEvent {
 | Hosting             | Static host with private-repo support (ADR-0003)        |
 | Versioning          | SemVer, `CHANGELOG.md`, git tags `vX.Y.Z`               |
 
-## 10. Explicitly deferred
+## 10. Security & privacy guardian
+
+A cross-cutting function (not an engine) that protects the learner's privacy. Full details in
+[SECURITY.md](SECURITY.md).
+
+| Layer                  | What                                                                                                                                                                          | When                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Automated guard        | `src/security.test.ts` (no network APIs, external URLs, dynamic code, raw HTML; strict CSP; pinned runtime deps), `e2e/privacy.spec.ts` (zero third-party requests), gitleaks | Every commit, blocks CI         |
+| Security-officer agent | `.claude/agents/security-officer.md` reviews each PR diff against the checklist, returns PASS/FAIL                                                                            | Before every PR is marked ready |
+| Platform               | GitHub secret scanning + push protection, least-privilege Actions                                                                                                             | Always on                       |
+| Escalation             | Findings that need a judgement call are raised to the PM in plain Hebrew with options, consequences and a recommendation; risky steps wait for the decision                   | As soon as found                |
+
+## 11. Explicitly deferred
 
 Backend/sync, accounts, LLM features, symbolic algebra (CAS), ML-based models, native iOS app.
 Each needs an ADR with evidence before it is added.

@@ -25,5 +25,6 @@ npm run build      # production build in dist/
 - [MVP spec](docs/MVP.md) — v0.1 scope and acceptance criteria
 - [Testing](docs/TESTING.md) — test strategy per component
 - [Roadmap](docs/ROADMAP.md) · [Backlog](docs/BACKLOG.md) · [Decisions](docs/adr/)
+- [Security & privacy](docs/SECURITY.md)
 - [CLAUDE.md](CLAUDE.md) — rules for AI contributors
 - [Changelog](CHANGELOG.md)

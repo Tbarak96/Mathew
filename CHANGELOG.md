@@ -16,6 +16,8 @@ All notable changes to this project are documented here. Format based on
 - Append-only attempt and session log in IndexedDB; JSON export/import (idempotent) and CSV export.
 - Practice sessions (10/20/40 items or 5 minutes, one skill or mixed), diagnostic (5 items per skill,
   no feedback), session summary, per-skill history with trend sparkline.
+- Security & privacy guardian: automated guard tests, privacy E2E, gitleaks, strict CSP and a
+  security-officer review agent (docs/SECURITY.md).
 - Hebrew RTL interface with LTR math; installable, offline-capable PWA.
 - CI: lint (incl. module boundaries), typecheck, unit/property tests with coverage floor, build, E2E
   (desktop + phone viewport; WebKit in CI).
