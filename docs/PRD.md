@@ -38,7 +38,8 @@ and proves progress on problems the learner has never seen.
 
 ### Non-goals (for now)
 
-- Verbal Reasoning and Data Insights' non-quant parts.
+- Verbal Reasoning (studied from the Official Guide, outside Mathew) and Data Insights' non-quant parts.
+  Mathew's GMAT scope is **Quant + the quantitative side of Data Insights** (confirmed by the PM).
 - Multi-user accounts, social features, gamification beyond simple streaks/progress.
 - LLM-generated questions or LLM-only answer checking.
 - Reproducing copyrighted GMAT questions. Official materials are used by the learner directly; the system
@@ -68,32 +69,36 @@ visible progress matter; strategies must be explicit, not assumed.
 | P8  | Engineering hygiene                                           | SemVer, CI tests, ADRs, CHANGELOG, docs updated with every material change                                 |
 | P9  | Success = unseen problems                                     | Benchmarks use fresh items never shown in practice                                                         |
 | P10 | No unneeded complexity                                        | No backend, no accounts, no ML until data justifies it                                                     |
+| P11 | Diagnose before adapting                                      | Adaptive decisions for a skill start only after a diagnostic baseline exists for it                        |
+| P12 | Knowledge map independent of any exam                         | Skills describe math, not GMAT; an exam is a target profile (subset + thresholds) over the map             |
+| P13 | Mature, minimalist design                                     | Calm adult UI: no gamification clutter, one primary action per screen, numbers over decoration             |
 
 ## 6. Functional requirements
 
 Priority: **M** = MVP (v0.1), **N** = next releases, **L** = later.
 
-| ID  | Requirement                                                                                                                                                         | Priority                                          |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| F1  | Generate arithmetic exercises from parameterized, seeded generators                                                                                                 | M                                                 |
-| F2  | Accept numeric answers (integers in MVP; decimals/fractions later) and verify deterministically                                                                     | M                                                 |
-| F3  | Timed practice session: per-try response time, immediate feedback **without revealing the answer**, retry until correct (skip after 2 wrong tries), session summary | M                                                 |
-| F4  | Persist every attempt locally in an append-only log                                                                                                                 | M                                                 |
-| F5  | History view: accuracy and median time per skill, per session, over time                                                                                            | M                                                 |
-| F6  | Export full history to JSON (lossless) and CSV (analysis); import JSON                                                                                              | M                                                 |
-| F7  | Installable, offline-capable, usable one-handed on iPhone                                                                                                           | M                                                 |
-| F8  | Skill graph with prerequisites; mastery state per skill                                                                                                             | N (v0.2)                                          |
-| F9  | Adaptive item selection (weakest-useful skill, difficulty, spaced review)                                                                                           | N (v0.2)                                          |
-| F10 | Benchmark mode: fixed-blueprint tests with fresh items, no feedback until end                                                                                       | N (v0.2)                                          |
-| F11 | Deterministic error classification (e.g. off-by-10, carry error, sign error)                                                                                        | N (v0.2)                                          |
-| F12 | Strategy cards, hints and worked examples per skill                                                                                                                 | N (v0.3)                                          |
-| F13 | Fractions, decimals, percents, estimation                                                                                                                           | N (v0.3)                                          |
-| F14 | Number properties, algebra, word problems, statistics, counting/probability                                                                                         | N (v0.4–v0.6)                                     |
-| F15 | GMAT-style multiple-choice problem sets with pacing (21 items / 45 min)                                                                                             | N (v0.6)                                          |
-| F16 | External practice log: record results from official GMAT materials (source, question id, topic, time, correct, error type) without question text                    | N (v0.3)                                          |
-| F17 | Cross-device sync                                                                                                                                                   | L — only if export/import proves painful (see Q6) |
-| F18 | Test session: practise or check the app without saving or affecting evaluation                                                                                      | M (v0.2.0)                                        |
-| F19 | Learner can reset all local history (with confirmation and backup prompt)                                                                                           | M (v0.2.0)                                        |
+| ID  | Requirement                                                                                                                                                                       | Priority                                          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| F1  | Generate arithmetic exercises from parameterized, seeded generators                                                                                                               | M                                                 |
+| F2  | Accept numeric answers (integers in MVP; decimals/fractions later) and verify deterministically                                                                                   | M                                                 |
+| F3  | Timed practice session: per-try response time, immediate feedback **without revealing the answer**, retry until correct (skip after 2 wrong tries), session summary               | M                                                 |
+| F4  | Persist every attempt locally in an append-only log                                                                                                                               | M                                                 |
+| F5  | History view: accuracy and median time per skill, per session, over time                                                                                                          | M                                                 |
+| F6  | Export full history to JSON (lossless) and CSV (analysis); import JSON                                                                                                            | M                                                 |
+| F7  | Installable, offline-capable, usable one-handed on iPhone                                                                                                                         | M                                                 |
+| F8  | Skill graph with prerequisites; mastery state per skill                                                                                                                           | N (v0.2)                                          |
+| F9  | Adaptive item selection (weakest-useful skill, difficulty, spaced review)                                                                                                         | N (v0.2)                                          |
+| F10 | Benchmark mode: fixed-blueprint tests with fresh items, no feedback until end                                                                                                     | N (v0.2)                                          |
+| F11 | Deterministic error classification (e.g. off-by-10, carry error, sign error)                                                                                                      | N (v0.2)                                          |
+| F12 | Strategy cards, hints and worked examples per skill                                                                                                                               | N (v0.3)                                          |
+| F13 | Fractions, decimals, percents, estimation                                                                                                                                         | N (v0.3)                                          |
+| F14 | Number properties, algebra, word problems, statistics, counting/probability                                                                                                       | N (v0.4–v0.6)                                     |
+| F15 | GMAT-style multiple-choice problem sets with pacing (21 items / 45 min)                                                                                                           | N (v0.6)                                          |
+| F16 | External practice log: record results from official GMAT materials (source, question id, topic, time, correct, error type) without question text                                  | N (v0.3)                                          |
+| F17 | Cross-device sync                                                                                                                                                                 | L — only if export/import proves painful (see Q6) |
+| F18 | Test session: practise or check the app without saving or affecting evaluation                                                                                                    | M (v0.2.0)                                        |
+| F19 | Learner can reset all local history (with confirmation and backup prompt)                                                                                                         | M (v0.2.0)                                        |
+| F20 | Two session types: a short daily drill (15–20 min, fluency + spaced review) and a longer structured study session (topic learning, strategies, worked problems, error-log review) | N (drill v0.2, study session v0.3)                |
 
 ## 7. Non-functional requirements
 
@@ -122,16 +127,16 @@ Measured on **unseen** items only (P9). Exact thresholds are tuned after the bas
 
 ## 9. Discovery: answers and open questions
 
-| #   | Question                      | Answer / working assumption                                                                                                                       |
-| --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Baseline                      | **Answered** (summarized in §4). No GMAT practice exam yet → take the free official exam in week 1, plus the in-app diagnostic                    |
-| Q2  | Target Quant score, exam date | **Answered**: as high as possible → operational target Q80+, stretch Q85. First real exam after ~10–12 weeks as reference, retakes later          |
-| Q3  | Data Insights in scope?       | **Answered**: The learner sits the full exam. Mathew covers Quant + the quant side of Data Insights (from v0.7); Verbal is studied outside Mathew |
-| Q4  | Official materials            | **Answered**: registered for the Official Guide                                                                                                   |
-| Q5  | Split of the 6 hours          | **Answered**: flexible, desktop first → design desktop-first, mobile must still work                                                              |
-| Q6  | Sync in MVP?                  | **Answered**: not needed; start on desktop, export/import between devices                                                                         |
-| Q7  | Language                      | **Answered**: Hebrew UI with full RTL support; English terms where needed; professional docs and code in English                                  |
-| Q8  | LLM for explanations later?   | **Answered**: OK in principle; options and trade-offs to be explained to the PM (non-developer) in plain language before any decision             |
+| #   | Question                      | Answer / working assumption                                                                                                                                                            |
+| --- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Baseline                      | **Answered** (summarized in §4). No GMAT practice exam yet → take the free official exam in week 1, plus the in-app diagnostic                                                         |
+| Q2  | Target Quant score, exam date | **Answered**: as high as possible → operational target Q80+, stretch Q85. First real exam after ~10–12 weeks as reference, retakes later                                               |
+| Q3  | Data Insights in scope?       | **Answered**: The learner sits the full exam. Mathew covers Quant + the quant side of Data Insights (from v0.7); Verbal is studied from the Official Guide, outside Mathew (confirmed) |
+| Q4  | Official materials            | **Answered**: registered for the Official Guide                                                                                                                                        |
+| Q5  | Split of the 6 hours          | **Answered**: flexible, desktop first → design desktop-first, mobile must still work                                                                                                   |
+| Q6  | Sync in MVP?                  | **Answered**: not needed; start on desktop, export/import between devices                                                                                                              |
+| Q7  | Language                      | **Answered**: Hebrew UI with full RTL support; English terms where needed; professional docs and code in English                                                                       |
+| Q8  | LLM for explanations later?   | **Answered**: OK in principle; options and trade-offs to be explained to the PM (non-developer) in plain language before any decision                                                  |
 
 ## 10. Constraints
 

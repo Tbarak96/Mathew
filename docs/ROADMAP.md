@@ -30,9 +30,18 @@ Cross-cutting, decided by evidence rather than calendar:
 - **LLM explanations** (never checking) — not before v0.5, needs ADR (Q8).
 - **Model upgrade** (Elo/BKT/FSRS) — only if v0.2 heuristics mispredict benchmark results.
 
+## Product emphases (apply to every release)
+
+- **Diagnose first** (P11): every new domain starts with a short diagnostic; adaptive selection for a skill
+  only kicks in once it has a baseline.
+- **Exam-independent knowledge map** (P12): GMAT is one target profile over the skills; the same map
+  continues into the academic track after v1.0.
+- **Two session types** (F20): daily drill (15–20 min) and structured study session (longer, desk).
+- **Mature, minimalist design** (P13).
+
 ## Suggested weekly study shape (6 h)
 
-- 3 × 75 min desk sessions: 15 min fluency drill (Mathew) → 45 min topic study / official problems →
-  15 min error-log review.
-- 4–5 × 10 min mobile drills (Mathew, adaptive review).
+- 3 × 75 min structured study sessions (desk): 15 min fluency drill (Mathew) → 45 min topic study /
+  official problems → 15 min error-log review.
+- 4–5 × 15–20 min daily drills (Mathew, fluency + adaptive review; mobile or desk).
 - Every 2 weeks: one benchmark (in place of a drill).
