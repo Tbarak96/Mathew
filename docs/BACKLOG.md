@@ -35,6 +35,8 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 - B-042 Syllabus progress view: domains → topics → skills, states, accuracy + pace, planned topics (F21) — done 0.3.0
 - B-043 Frustration control (PM request): detect a struggle streak on one skill mid-session (e.g. 3 of the last 5 wrong), pause with a short explanation screen focused on building good long-term habits, then drop to an easier/prerequisite level or the skill's strategy; keep in-session success in a productive range (F9, P4) — todo
 - B-044 D2 content: fractions, decimals, percents, ratios with fraction/decimal answers (F13) — todo, next after B-043
+- B-045 Syllabus: collapse/expand domains and topics (F21) — todo, bundle with next release
+- B-046 Floating back button that stays visible while scrolling, on long screens (P13) — todo, bundle with next release
 
 | ID    | Item                                                                                                                                      | Serves  |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- |
