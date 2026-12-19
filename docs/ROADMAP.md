@@ -1,0 +1,28 @@
+# Mathew — Roadmap
+
+Status: **Draft v0.1**. Each release is a short cycle: spec → build → test → demo → feedback → release.
+Dates assume a start on week 1 = first week of January 2027 and are adjusted after each release.
+Learning does **not** wait for the system: official GMAT materials are used from week 1.
+
+| Release | Weeks | Theme | Key outcomes | Exit gate |
+|---|---|---|---|---|
+| **v0.1** MVP | 1–2 | Arithmetic practice + logging | 7 skills, sessions, history, export/import, PWA, diagnostic | MVP acceptance criteria; Tal uses it daily for a week |
+| **v0.2** | 3–4 | Adaptive core | Skill graph + mastery states, adaptive selection, spaced review, benchmark mode, error classification | Benchmarks run on fresh items; simulated-learner tests pass |
+| **v0.3** | 5–7 | Technique + D1/D2 | Strategy cards & hints, full D1, fractions/decimals/percents, external practice log (OG results), decimal/fraction answers | Transfer metric being tracked; strategy usage visible in data |
+| **v0.4** | 8–10 | Number properties (D3) | Generators + classifiers for D3; multiple-choice answer format | **Mock #2** (official practice exam) |
+| **v0.5** | 11–14 | Algebra + word problems (D4, D5) | Templated GMAT-style problems with distractors built from common errors | Weakest-topic report drives plan |
+| **v0.6** | 15–18 | Statistics/counting (D6) + exam mode | 21-question / 45-min timed sets, pacing analytics | **Mock #3** |
+| **v0.7** | 19–21 | Data Insights quant (D7) | DS logic trainer, table-reading drills (if Q3 = yes) | DI baseline measured |
+| **v1.0** | 22–26 | Exam readiness | Final review plan from data, weak-spot sprints, polishing | **Mock #4**; target score |
+| v1.x+ | after GMAT | Academic track | Pre-calculus → calculus → linear algebra → probability; CAS decision (ADR) | — |
+
+Cross-cutting, decided by evidence rather than calendar:
+- **Sync** between devices (F17) — only if export/import friction is real (Q6).
+- **LLM explanations** (never checking) — not before v0.5, needs ADR (Q8).
+- **Model upgrade** (Elo/BKT/FSRS) — only if v0.2 heuristics mispredict benchmark results.
+
+## Suggested weekly study shape (6 h)
+- 3 × 75 min desk sessions: 15 min fluency drill (Mathew) → 45 min topic study / official problems →
+  15 min error-log review.
+- 4–5 × 10 min mobile drills (Mathew, adaptive review).
+- Every 2 weeks: one benchmark (in place of a drill).
