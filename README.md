@@ -3,6 +3,8 @@
 A personalized, adaptive math training system — from mental arithmetic to academic math.
 First milestone: GMAT Focus Quant readiness in 6 months at 6 h/week.
 
+**Live app:** https://tbarak96.github.io/Mathew/ (installable on desktop and iPhone)
+
 **Status:** v0.1.0 MVP — arithmetic practice with performance logging (Hebrew UI).
 
 ## Run locally
