@@ -116,6 +116,14 @@ Implemented in `src/adaptive/model.ts` (v0.3.0); `src/app/progress.ts` wires it 
 
 ## 6. Pedagogy engine
 
+- **Lessons** (`src/pedagogy/lessons.ts`, v0.3.2): one concise card per skill (idea, ≤ 4 steps, a worked
+  example checked by a test, a long-term habit). Opened from the syllabus, and shown automatically when
+  the session pauses for frustration control.
+- **Frustration control** (`src/app/session.ts`): if 3 of a skill's last 4 items in a session miss on
+  the first try, the session flags it once; the UI pauses with its lesson and offers to ease off, which
+  moves that skill's share to its prerequisites (or to the other skills if it has none) for the rest of
+  the session. Never in diagnostic mode.
+
 - Strategy cards (markdown content + example) linked to skills.
 - **Error classifiers**: deterministic functions `(item, userAnswer) → ErrorTag[]`, e.g.
   `off_by_power_of_10`, `digit_transposition`, `carry_error`, `borrow_error`, `sign_error`,

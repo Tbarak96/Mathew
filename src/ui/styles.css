@@ -376,3 +376,50 @@ footer {
 .warn-box {
   border-inline-start-color: var(--warn);
 }
+.back-fab {
+  position: fixed;
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  inset-inline-start: 16px;
+  z-index: 10;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.15);
+  border-radius: 999px;
+  padding-inline: 18px;
+}
+.screen:has(.back-fab) {
+  padding-block-end: 88px;
+}
+details > summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+details.domain > summary h3,
+details.topic > summary h4 {
+  display: inline;
+}
+.lesson h4 {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.lesson ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.lesson-idea {
+  margin: 0;
+  font-weight: 600;
+}
+.lesson-example {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.pause {
+  border-color: var(--warn);
+}
+.lesson-link {
+  padding: 0 4px;
+  margin-inline-start: auto;
+}
+.lesson-example {
+  overflow-wrap: anywhere;
+}

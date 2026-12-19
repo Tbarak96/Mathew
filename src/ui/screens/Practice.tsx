@@ -3,6 +3,9 @@ import type { PracticeSession } from '../../app/session';
 import type { Item } from '../../math';
 import { t } from '../strings';
 import { TestBanner } from './TestBanner';
+import { LessonCard } from './Lesson';
+import { getLesson } from '../../pedagogy/lessons';
+import { getSkill } from '../../curriculum/skills';
 
 type Feedback = null | 'correct' | 'wrong' | 'invalid';
 
@@ -23,6 +26,8 @@ export function Practice({
   const [failed, setFailed] = useState(0);
   const [busy, setBusy] = useState(false);
   const [, setTick] = useState(0);
+  /** Frustration control: the skill to pause on, shown before the next item (B-043). */
+  const [pause, setPause] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const diagnostic = session.config.mode === 'diagnostic';
@@ -48,6 +53,14 @@ export function Practice({
     setFeedback(null);
     setFailed(0);
     setValue('');
+    const struggle = session.takeStruggle();
+    if (struggle && !session.isFinished()) return setPause(struggle);
+    setItem(session.next());
+  };
+
+  const resume = (easeOff: boolean) => {
+    if (easeOff && pause) session.easeOff(pause);
+    setPause(null);
     setItem(session.next());
   };
 
@@ -73,6 +86,31 @@ export function Practice({
     session.skip();
     advance();
   };
+
+  if (pause) {
+    const lesson = getLesson(pause);
+    return (
+      <main class="screen practice">
+        {test && <TestBanner />}
+        <section class="card pause" data-testid="pause" role="status">
+          <h2>{t.pause.title}</h2>
+          <p>{t.pause.why(getSkill(pause).name)}</p>
+        </section>
+        {lesson && <LessonCard lesson={lesson} />}
+        {session.canEaseOff(pause) && (
+          <>
+            <button class="primary big" onClick={() => resume(true)}>
+              {t.pause.easeOff}
+            </button>
+            <p class="hint small">{t.pause.easeOffHint}</p>
+          </>
+        )}
+        <button class="big" onClick={() => resume(false)}>
+          {t.pause.keepGoing}
+        </button>
+      </main>
+    );
+  }
 
   if (!item) return null;
 

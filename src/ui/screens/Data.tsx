@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { HistoryStore } from '../../storage/store';
 import { parseExportJson, toCsv, toExportJson } from '../../storage/exporter';
 import { t } from '../strings';
+import { BackButton } from './BackButton';
 import { APP_VERSION, download, saveBackupFile, storagePersisted } from '../env';
 import { backupFileName } from '../../app/backup';
 
@@ -125,7 +126,7 @@ export function DataScreen({ store, onBack }: { store: HistoryStore; onBack: () 
           {message}
         </p>
       )}
-      <button onClick={onBack}>{t.back}</button>
+      <BackButton onBack={onBack} />
     </main>
   );
 }
