@@ -2,57 +2,60 @@ import { groupItems, median, type ItemResult } from '../analytics/stats';
 import { SKILLS, type Skill } from '../curriculum/skills';
 import type { AttemptEvent } from '../storage/events';
 
-/** The score looks at the learner's most recent items in a skill only. */
-export const SCORE_WINDOW = 20;
-/** Fewer items than this ⇒ no score yet ("diagnose before adapting", PRD P11). */
-export const MIN_ITEMS_FOR_SCORE = 5;
-/** A skill opens once every prerequisite reaches this score. */
-export const UNLOCK_SCORE = 70;
-/** At or above this score (and enough items in total) a skill counts as mastered. */
-export const MASTERY_SCORE = 90;
-/** Slowness can take away at most this share of the score. */
-export const MAX_SPEED_PENALTY = 0.25;
+/** Measures look at the learner's most recent items in a skill only. */
+export const MEASURE_WINDOW = 20;
+/** Fewer items than this ⇒ no measures yet ("diagnose before adapting", PRD P11). */
+export const MIN_ITEMS_FOR_MEASURE = 5;
+/** A skill opens once every prerequisite has at least this first-try accuracy… */
+export const UNLOCK_ACCURACY = 0.8;
+/** …and its median correct time is within the target (pace ratio ≤ this). */
+export const UNLOCK_PACE = 1;
 
 export type SkillState = 'locked' | 'unassessed' | 'learning' | 'practicing' | 'mastered';
 
-export interface SkillScore {
-  /** 0..100. */
-  score: number;
+/** Two separate measures; never folded into one number (PM decision, ADR-0002 amendment). */
+export interface SkillMeasures {
   /** First-try accuracy over the window, 0..1. */
   accuracy: number;
-  /** Median time of first-try correct answers in the window. */
+  /** Median time of first-try correct answers in the window; null if none were correct. */
   medianCorrectMs: number | null;
+  /** medianCorrectMs / target; ≤ 1 means on pace. null if no correct answers. */
+  pace: number | null;
+  /** Items in the window. */
+  window: number;
 }
 
 export interface SkillProgress {
   skillId: string;
   state: SkillState;
-  /** null until the skill has MIN_ITEMS_FOR_SCORE items. */
-  score: SkillScore | null;
+  /** null until the skill has MIN_ITEMS_FOR_MEASURE items. */
+  measures: SkillMeasures | null;
   /** All items ever answered in this skill. */
   items: number;
-  /** Prerequisites still below UNLOCK_SCORE (empty unless locked). */
+  /** Prerequisites that do not meet the unlock criteria yet (empty unless locked). */
   blockedBy: string[];
 }
 
-/**
- * Score = first-try accuracy × speed factor, on the last SCORE_WINDOW items.
- * The speed factor is 1 at or under the target time and falls linearly with how much slower the
- * learner is, down to 1 − MAX_SPEED_PENALTY. So the score reads as "accuracy %, discounted for
- * slowness": 100% correct at twice the target time ⇒ 88; 80% correct on time ⇒ 80.
- */
-export function scoreItems(items: readonly ItemResult[], targetMedianMs: number): SkillScore | null {
+export function measureItems(items: readonly ItemResult[], targetMedianMs: number): SkillMeasures | null {
   const recent = [...items]
     .sort((a, b) => (a.tries[0]!.ts < b.tries[0]!.ts ? -1 : a.tries[0]!.ts > b.tries[0]!.ts ? 1 : 0))
-    .slice(-SCORE_WINDOW);
-  if (recent.length < MIN_ITEMS_FOR_SCORE) return null;
+    .slice(-MEASURE_WINDOW);
+  if (recent.length < MIN_ITEMS_FOR_MEASURE) return null;
   const ok = recent.filter((i) => i.firstTryCorrect);
-  const accuracy = ok.length / recent.length;
   const medianCorrectMs = median(ok.map((i) => i.firstTryMs));
-  const speed = medianCorrectMs === null ? 0 : Math.min(1, targetMedianMs / Math.max(1, medianCorrectMs));
-  const score = Math.round(100 * accuracy * (1 - MAX_SPEED_PENALTY + MAX_SPEED_PENALTY * speed));
-  return { score, accuracy, medianCorrectMs };
+  return {
+    accuracy: ok.length / recent.length,
+    medianCorrectMs,
+    pace: medianCorrectMs === null ? null : medianCorrectMs / targetMedianMs,
+    window: recent.length,
+  };
 }
+
+export const isAccurate = (m: SkillMeasures | null, threshold = UNLOCK_ACCURACY) =>
+  m !== null && m.accuracy >= threshold;
+export const isOnPace = (m: SkillMeasures | null) => m !== null && m.pace !== null && m.pace <= UNLOCK_PACE;
+/** Opens the next level: accurate enough AND within the target time. */
+export const meetsUnlock = (m: SkillMeasures | null) => isAccurate(m) && isOnPace(m);
 
 /** Derives every skill's progress from the attempt log (never stored; P6/Architecture §7). */
 export function learnerModel(
@@ -65,23 +68,23 @@ export function learnerModel(
     if (list) list.push(item);
     else bySkill.set(item.skillId, [item]);
   }
-  const scores = new Map(
-    skills.map((s) => [s.id, scoreItems(bySkill.get(s.id) ?? [], s.targetMedianMs)] as const),
+  const measures = new Map(
+    skills.map((s) => [s.id, measureItems(bySkill.get(s.id) ?? [], s.targetMedianMs)] as const),
   );
-  const passes = (id: string) => (scores.get(id)?.score ?? 0) >= UNLOCK_SCORE;
 
   return Object.fromEntries(
     skills.map((s) => {
-      const score = scores.get(s.id) ?? null;
+      const m = measures.get(s.id) ?? null;
       const items = bySkill.get(s.id)?.length ?? 0;
-      const blockedBy = s.prerequisites.filter((p) => !passes(p));
+      const blockedBy = s.prerequisites.filter((p) => !meetsUnlock(measures.get(p) ?? null));
       let state: SkillState;
       if (blockedBy.length > 0) state = 'locked';
-      else if (!score) state = 'unassessed';
-      else if (score.score >= MASTERY_SCORE && items >= s.mastery.minAttempts) state = 'mastered';
-      else if (score.score >= UNLOCK_SCORE) state = 'practicing';
+      else if (!m) state = 'unassessed';
+      else if (isAccurate(m, s.mastery.accuracy) && isOnPace(m) && items >= s.mastery.minAttempts)
+        state = 'mastered';
+      else if (meetsUnlock(m)) state = 'practicing';
       else state = 'learning';
-      return [s.id, { skillId: s.id, state, score, items, blockedBy }];
+      return [s.id, { skillId: s.id, state, measures: m, items, blockedBy }];
     }),
   );
 }
@@ -89,9 +92,17 @@ export function learnerModel(
 /** Share of a smart session per bucket (Architecture §5). Empty buckets hand their share to the rest. */
 export const MIX = { focus: 0.6, next: 0.25, review: 0.15 } as const;
 
+/** How far a skill is from the unlock bar, on both measures: 0 = meets both. */
+export function gap(m: SkillMeasures | null): number {
+  if (!m) return 1;
+  const accGap = Math.max(0, UNLOCK_ACCURACY - m.accuracy) / UNLOCK_ACCURACY;
+  const paceGap = m.pace === null ? 1 : Math.min(1, Math.max(0, m.pace - UNLOCK_PACE));
+  return accGap + paceGap;
+}
+
 /**
- * Weights (summing to 1) for a smart session: mostly the skills being learned (weaker ⇒ more often),
- * some newly opened next-level skills, and a little review of mastered ones. Locked skills get none.
+ * Weights (summing to 1) for a smart session: mostly the skills being learned (further from the bar ⇒
+ * more often), some newly opened next-level skills, and a little review of mastered ones.
  */
 export function smartMix(progress: Record<string, SkillProgress>): Record<string, number> {
   const all = Object.values(progress);
@@ -99,7 +110,7 @@ export function smartMix(progress: Record<string, SkillProgress>): Record<string
   const next = all.filter((p) => p.state === 'unassessed');
   const review = all.filter((p) => p.state === 'mastered');
   const buckets = [
-    { share: MIX.focus, skills: focus, weight: (p: SkillProgress) => 110 - (p.score?.score ?? 0) },
+    { share: MIX.focus, skills: focus, weight: (p: SkillProgress) => 0.25 + gap(p.measures) },
     { share: MIX.next, skills: next, weight: () => 1 },
     { share: MIX.review, skills: review, weight: () => 1 },
   ].filter((b) => b.skills.length > 0);

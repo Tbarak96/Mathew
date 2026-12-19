@@ -21,13 +21,17 @@ test('syllabus shows topics, states and what unlocks each skill', async ({ page 
   await expect(page.getByRole('heading', { name: 'סילבוס והתקדמות' })).toBeVisible();
   await expect(page.getByTestId('skill-A.MUL.1')).toContainText('טרם נבדק');
   await expect(page.getByTestId('skill-A.DIV.1')).toContainText('נעול');
-  await expect(page.getByTestId('skill-A.DIV.1')).toContainText('ייפתח בציון 70 ב: לוח הכפל עד 12');
+  await expect(page.getByTestId('skill-A.DIV.1')).toContainText(
+    'ייפתח כשלוח הכפל עד 12: דיוק 80% ומעלה וקצב בתוך היעד',
+  );
   await expect(page.getByTestId('domain-D2')).toContainText('צפוי בגרסה v0.3');
   await expect(page.getByTestId('domain-D2')).toContainText('בקרוב');
   await expect(page.getByRole('heading', { name: 'כפל וחילוק' })).toBeVisible();
 });
 
-test('reaching 70 opens the next level, shown in the summary and the syllabus', async ({ page }) => {
+test('accuracy ≥ 80% and on-pace opens the next level, shown in the summary and the syllabus', async ({
+  page,
+}) => {
   await startPractice(page, /לוח הכפל עד 12/);
   await finish(page, 10);
   await expect(page.getByTestId('unlocked')).toContainText('נפתחה רמה חדשה');
@@ -35,7 +39,8 @@ test('reaching 70 opens the next level, shown in the summary and the syllabus', 
   await page.getByRole('button', { name: 'למסך הבית' }).click();
   await page.getByRole('button', { name: 'סילבוס והתקדמות' }).click();
   await expect(page.getByTestId('skill-A.MUL.1')).toContainText('בתרגול');
-  await expect(page.getByTestId('skill-A.MUL.1').getByTestId('score')).not.toHaveText('—');
+  await expect(page.getByTestId('skill-A.MUL.1').getByTestId('accuracy')).toContainText('100%');
+  await expect(page.getByTestId('skill-A.MUL.1').getByTestId('pace')).toContainText('יעד 2.5');
   await expect(page.getByTestId('skill-A.DIV.1')).toContainText('טרם נבדק');
 });
 

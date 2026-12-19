@@ -3,7 +3,7 @@ import type { HistoryStore } from '../storage/store';
 import type { AttemptEvent } from '../storage/events';
 import type { SessionConfig } from './session';
 
-/** Every skill's derived progress (state, score) from the stored log. */
+/** Every skill's derived progress (state, accuracy, pace) from the stored log. */
 export async function loadProgress(store: HistoryStore): Promise<Record<string, SkillProgress>> {
   return learnerModel((await store.loadAll()).attempts);
 }

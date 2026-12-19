@@ -131,10 +131,11 @@ export const t = {
   },
   syllabus: {
     title: 'סילבוס והתקדמות',
-    explain: (unlock: number, mastery: number) =>
-      `הציון (0–100) מחושב מ-20 התרגילים האחרונים בכל מיומנות: אחוז הדיוק בניסיון הראשון, עם הורדה של עד רבע על איטיות ביחס ליעד. בציון ${unlock} נפתחת הרמה הבאה ומשתלבת בתרגול החכם. בציון ${mastery} ומעלה, עם מספיק תרגילים, המיומנות נחשבת נשלטת ועוברת לחזרה.`,
+    explain: (acc: number) =>
+      `לכל מיומנות שני מדדים נפרדים, על 20 התרגילים האחרונים: דיוק (אחוז התשובות הנכונות בניסיון הראשון) וקצב (הזמן החציוני של תשובה נכונה מול היעד). כשמיומנות מגיעה לדיוק ${acc}% ומעלה וגם לקצב בתוך היעד, נפתחת הרמה הבאה ומשתלבת בתרגול החכם. מיומנות נשלטת כשהיא עוברת גם את רף הדיוק הגבוה שלה, עם מספיק תרגילים.`,
     overall: (mastered: number, active: number, available: number) =>
       `נשלטו ${mastered} מתוך ${available} מיומנויות זמינות · ${active} בלמידה ובתרגול`,
+    domainReady: (ready: number, total: number) => `${ready} מתוך ${total} עברו את הרף`,
     states: {
       locked: 'נעול',
       unassessed: 'טרם נבדק',
@@ -142,9 +143,11 @@ export const t = {
       practicing: 'בתרגול',
       mastered: 'נשלט',
     } as Record<string, string>,
-    score: 'ציון',
+    accuracy: 'דיוק',
+    pace: 'קצב',
+    target: 'יעד',
     items: (n: number) => (n === 1 ? 'תרגיל אחד' : `${n} תרגילים`),
-    blockedBy: (unlock: number, names: string) => `ייפתח בציון ${unlock} ב: ${names}`,
+    blockedBy: (acc: number, names: string) => `ייפתח כש${names}: דיוק ${acc}% ומעלה וקצב בתוך היעד`,
     planned: 'בקרוב',
     release: (r: string) => `צפוי בגרסה ${r}`,
   },

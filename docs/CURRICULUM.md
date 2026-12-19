@@ -74,11 +74,12 @@ discrete math / proofs. Will require a symbolic engine (CAS) decision (ADR).
 
 ## Mastery and review rules
 
-- Each skill has a 0–100 score over its last 20 items: first-try accuracy, discounted by up to a
-  quarter for slowness against the target time (Architecture §5).
-- A skill **unlocks** when every prerequisite scores ≥ 70; it then mixes into smart practice.
-- A skill is **mastered** at score ≥ 90 with at least the "Mastery" item count; mastered skills get
-  review items. Dropping below 90 returns it to `practicing`.
+- Each skill has two separate measures over its last 20 items: first-try accuracy and pace (median
+  correct time vs the target time) (Architecture §5).
+- A skill **unlocks** when every prerequisite has accuracy ≥ 80% and pace within target; it then mixes
+  into smart practice.
+- A skill is **mastered** when it meets its own accuracy bar (column "Mastery") on pace, with at least
+  the "Mastery" item count; mastered skills get review items.
 - The learner-facing syllabus (domains → topics → skills, planned topics included) lives in
   `src/curriculum/syllabus.ts` and must place every skill in exactly one topic (tested).
 - Target times are initial guesses; they are recalibrated after the week-1 diagnostic.

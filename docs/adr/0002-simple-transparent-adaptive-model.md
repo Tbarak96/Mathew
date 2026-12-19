@@ -24,7 +24,8 @@ EWMA accuracy, EWMA speed ratio, and Leitner-style review boxes. Use a rule-base
 
 ## Amendment (v0.3.0)
 
-The first implementation uses a score over the last 20 items (first-try accuracy, discounted by up to a
-quarter for slowness) instead of EWMA: equivalent intent, easier to explain to the learner. Unlock at 70
-and mastery at 90 are PM-chosen thresholds, kept as constants in `src/adaptive/model.ts`. Leitner review
-boxes are deferred until review data exists.
+The first implementation measures each skill over its last 20 items instead of EWMA (same intent,
+easier to explain). Accuracy and pace are kept as **two separate measures**: a combined score was tried
+and rejected by the PM because one number hides whether the problem is accuracy or speed. The next
+level opens at accuracy ≥ 80% **and** pace within target; thresholds are constants in
+`src/adaptive/model.ts`, tuned as data accrues. Leitner review boxes are deferred until review data exists.

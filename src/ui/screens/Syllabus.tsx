@@ -1,28 +1,16 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { HistoryStore } from '../../storage/store';
 import { loadProgress } from '../../app/progress';
-import { MASTERY_SCORE, UNLOCK_SCORE, type SkillProgress } from '../../adaptive/model';
+import { UNLOCK_ACCURACY, isAccurate, isOnPace, meetsUnlock, type SkillProgress } from '../../adaptive/model';
 import { SYLLABUS } from '../../curriculum/syllabus';
 import { getSkill } from '../../curriculum/skills';
 import { t } from '../strings';
 
-function ScoreMeter({ value, label }: { value: number; label: string }) {
-  return (
-    <meter
-      min={0}
-      max={100}
-      low={UNLOCK_SCORE}
-      high={MASTERY_SCORE}
-      optimum={100}
-      value={value}
-      aria-label={label}
-    />
-  );
-}
+const ACC = Math.round(UNLOCK_ACCURACY * 100);
 
 function SkillRow({ p }: { p: SkillProgress }) {
   const skill = getSkill(p.skillId);
-  const score = p.score?.score ?? null;
+  const m = p.measures;
   return (
     <li class={`skill-row state-${p.state}`} data-testid={`skill-${p.skillId}`}>
       <div class="row between">
@@ -34,16 +22,24 @@ function SkillRow({ p }: { p: SkillProgress }) {
         </span>
         <span class={`badge badge-${p.state}`}>{t.syllabus.states[p.state]}</span>
       </div>
-      <div class="row">
-        <ScoreMeter value={score ?? 0} label={`${skill.name}: ${t.syllabus.score}`} />
-        <span class="num" data-testid="score">
-          {score ?? '—'}
+      <div class="row wrap small measures">
+        <span data-testid="accuracy">
+          {t.syllabus.accuracy}{' '}
+          <b class={m ? (isAccurate(m) ? 'ok' : 'warn') : 'muted'}>{t.percent(m?.accuracy ?? null)}</b>
         </span>
-        <span class="muted small">{t.syllabus.items(p.items)}</span>
+        <span data-testid="pace">
+          {t.syllabus.pace}{' '}
+          <b class={m ? (isOnPace(m) ? 'ok' : 'warn') : 'muted'}>{t.seconds(m?.medianCorrectMs ?? null)}</b>
+          <span class="muted">
+            {' '}
+            / {t.syllabus.target} {t.seconds(skill.targetMedianMs)}
+          </span>
+        </span>
+        <span class="muted">{t.syllabus.items(p.items)}</span>
       </div>
       {p.state === 'locked' && (
         <p class="hint small">
-          {t.syllabus.blockedBy(UNLOCK_SCORE, p.blockedBy.map((id) => getSkill(id).name).join(', '))}
+          {t.syllabus.blockedBy(ACC, p.blockedBy.map((id) => getSkill(id).name).join(', '))}
         </p>
       )}
     </li>
@@ -65,24 +61,17 @@ export function Syllabus({ store, onBack }: { store: HistoryStore; onBack: () =>
     <main class="screen">
       <h2>{t.syllabus.title}</h2>
       <p data-testid="syllabus-overall">{t.syllabus.overall(mastered, active, all.length)}</p>
-      <p class="hint small">{t.syllabus.explain(UNLOCK_SCORE, MASTERY_SCORE)}</p>
+      <p class="hint small">{t.syllabus.explain(ACC)}</p>
       {SYLLABUS.map((d) => {
         const skills = d.topics.flatMap((tp) => tp.skillIds);
-        const mean = skills.length
-          ? Math.round(skills.reduce((s, id) => s + (progress[id]?.score?.score ?? 0), 0) / skills.length)
-          : null;
+        const ready = skills.filter((id) => meetsUnlock(progress[id]?.measures ?? null)).length;
         return (
           <section class="card domain" key={d.id} data-testid={`domain-${d.id}`}>
             <div class="row between">
               <h3>{d.name}</h3>
-              {mean === null ? (
-                <span class="muted small">{t.syllabus.release(d.release)}</span>
-              ) : (
-                <span class="row">
-                  <ScoreMeter value={mean} label={`${d.name}: ${t.syllabus.score}`} />
-                  <span class="num">{mean}</span>
-                </span>
-              )}
+              <span class="muted small">
+                {skills.length ? t.syllabus.domainReady(ready, skills.length) : t.syllabus.release(d.release)}
+              </span>
             </div>
             {d.topics.map((tp) => (
               <div class="topic" key={tp.id}>

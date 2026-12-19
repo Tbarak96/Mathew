@@ -345,9 +345,8 @@ footer {
 .skill-row .hint {
   margin: 0;
 }
-meter {
-  inline-size: 140px;
-  block-size: 10px;
+.measures {
+  gap: 4px 16px;
 }
 .badge {
   font-size: 0.8rem;

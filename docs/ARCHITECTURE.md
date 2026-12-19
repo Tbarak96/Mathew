@@ -99,17 +99,17 @@ Tests assert: graph is acyclic, all references resolve, every skill has ≥ 1 ge
 Starts deliberately simple and transparent (ADR-0002); upgraded only when the data shows a need.
 Implemented in `src/adaptive/model.ts` (v0.3.0); `src/app/progress.ts` wires it to storage and sessions.
 
-- **Skill score (0–100)**, derived from the log, never stored: over the last 20 items of the skill,
-  `score = 100 × firstTryAccuracy × (0.75 + 0.25 × min(1, targetMedian / medianCorrectTime))`.
-  It reads as "accuracy %, discounted by up to a quarter for slowness". No score below 5 items
-  (diagnose before adapting, PRD P11). A sliding window replaced the planned EWMA: same effect, easier
-  to explain ("your last 20 exercises").
-- **States**: `locked` (a prerequisite is below 70) → `unassessed` (open, < 5 items) → `learning`
-  (< 70) → `practicing` (70–89) → `mastered` (≥ 90 and at least the skill's `minAttempts` items).
-  A skill can be locked and still show a score (e.g. from the diagnostic).
-- **Unlocking**: a skill opens when every prerequisite scores ≥ 70 (PM's threshold). It then mixes into
-  smart practice before the current level is mastered, so topics progress in parallel.
-- **Smart mix** (per session): 60% focus (learning + practicing, weaker ⇒ more often, weight 110 − score),
+- **Two separate measures per skill** (PM decision: never folded into one number), derived from the
+  log over the last 20 items, never stored: **accuracy** = first-try accuracy; **pace** = median time of
+  first-try correct answers ÷ the skill's target time (≤ 1 = on pace). No measures below 5 items
+  (diagnose before adapting, PRD P11).
+- **States**: `locked` (a prerequisite does not meet the unlock bar) → `unassessed` (open, < 5 items) →
+  `learning` (below the bar) → `practicing` (accuracy ≥ 80% **and** pace ≤ 1) → `mastered` (the skill's
+  own accuracy bar, e.g. 95%, on pace, and at least its `minAttempts` items).
+  A skill can be locked and still show measures (e.g. from the diagnostic).
+- **Unlocking**: a skill opens when every prerequisite has accuracy ≥ 80% and pace within target. It then
+  mixes into smart practice before the current level is mastered, so topics progress in parallel.
+- **Smart mix** (per session): 60% focus (learning + practicing, further from the bar ⇒ more often, weight 0.25 + accuracy gap + pace gap),
   25% next level (open but unassessed), 15% review (mastered). Empty buckets hand their share to the rest.
 - **Later options** (only with evidence): Leitner/FSRS spacing for review, difficulty steps within a
   skill, Elo/BKT. Thresholds are constants in one file and are tuned on benchmark evidence.
