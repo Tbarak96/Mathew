@@ -19,7 +19,7 @@ test('syllabus topics collapse and expand; back button stays reachable while scr
   await expect(page.getByTestId('domain-D2')).not.toHaveAttribute('open', /.*/);
   await expect(page.getByTestId('domain-D1')).toHaveAttribute('open', /.*/);
 
-  await page.mouse.wheel(0, 5000);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(page.getByRole('button', { name: 'חזרה' })).toBeInViewport();
   await page.getByRole('button', { name: 'חזרה' }).click();
   await expect(page.getByRole('heading', { name: 'Mathew' })).toBeVisible();
