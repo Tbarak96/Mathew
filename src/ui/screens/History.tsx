@@ -3,6 +3,7 @@ import type { HistoryStore } from '../../storage/store';
 import { skillHistory, verdict, type SkillHistory } from '../../analytics/stats';
 import { SKILLS, getSkill } from '../../curriculum/skills';
 import { t } from '../strings';
+import { BackButton } from './BackButton';
 import { Sparkline } from './Sparkline';
 
 export function History({ store, onBack }: { store: HistoryStore; onBack: () => void }) {
@@ -62,7 +63,7 @@ export function History({ store, onBack }: { store: HistoryStore; onBack: () => 
           <p class="hint small">{t.history.trendHint}</p>
         </div>
       )}
-      <button onClick={onBack}>{t.back}</button>
+      <BackButton onBack={onBack} />
     </main>
   );
 }

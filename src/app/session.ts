@@ -54,6 +54,14 @@ export type SubmitResult =
 export const SKIP_AFTER_FAILED_TRIES = 2;
 
 /**
+ * Frustration control (B-043): a skill counts as a struggle when at least STRUGGLE_MISSES of its last
+ * STRUGGLE_WINDOW items in this session were not right on the first try. The UI then pauses with a short
+ * lesson and offers to ease off. Keeps in-session success in a productive range.
+ */
+export const STRUGGLE_WINDOW = 4;
+export const STRUGGLE_MISSES = 3;
+
+/**
  * Orchestrates one practice session: picks items, measures time, checks answers and persists each
  * attempt before the next item is shown (AC6).
  */
@@ -72,6 +80,14 @@ export class PracticeSession {
   private readonly seenPrompts = new Set<string>();
   private lastPrompt: string | undefined;
   private plan: string[] | null; // diagnostic: skill per item
+  /** First-try result of each finished item, per skill, in order. */
+  private readonly results = new Map<string, boolean[]>();
+  private currentFirstTryOk = false;
+  /** Skills already flagged in this session (one pause per skill). */
+  private readonly flagged = new Set<string>();
+  private pendingStruggle: string | null = null;
+  private weights: Record<string, number> | null;
+  private skillIds: string[];
 
   private constructor(
     config: SessionConfig,
@@ -85,6 +101,8 @@ export class PracticeSession {
     this.id = deps.newId();
     this.rng = createRng(deps.seed);
     this.startedAtMs = deps.clock.now();
+    this.skillIds = [...config.skillIds];
+    this.weights = config.skillWeights ? { ...config.skillWeights } : null;
     this.plan = config.itemsPerSkill
       ? config.skillIds.flatMap((s) => Array<string>(config.itemsPerSkill!).fill(s))
       : null;
@@ -201,6 +219,7 @@ export class PracticeSession {
     await this.deps.store.appendAttempt(attempt); // persist before anything else (AC6)
     this.attempts.push(attempt);
     const done = correct || this.config.mode === 'diagnostic';
+    if (tryIndex === 1) this.currentFirstTryOk = correct;
     if (done) this.finishItem();
     else {
       this.currentTries = tryIndex;
@@ -220,9 +239,48 @@ export class PracticeSession {
     this.finishItem();
   }
 
+  /**
+   * The skill the learner is struggling with, once, right after the item that tipped it. Null in
+   * diagnostic mode (an assessment must not change its own course).
+   */
+  takeStruggle(): string | null {
+    const s = this.pendingStruggle;
+    this.pendingStruggle = null;
+    return s;
+  }
+
+  /**
+   * Eases off a struggling skill for the rest of this session: its share moves to its prerequisites
+   * (the easier level) when there are any, otherwise to the other skills in the session. If nothing
+   * else is available the skill stays, so the session can continue.
+   */
+  canEaseOff(skillId: string): boolean {
+    return getSkill(skillId).prerequisites.length > 0 || this.activeSkillIds.some((id) => id !== skillId);
+  }
+
+  easeOff(skillId: string): void {
+    const w = this.weights ?? Object.fromEntries(this.skillIds.map((id) => [id, 1 / this.skillIds.length]));
+    const share = w[skillId] ?? 0;
+    const prereqs = getSkill(skillId).prerequisites;
+    const others = this.skillIds.filter((id) => id !== skillId && (w[id] ?? 0) > 0);
+    const targets = prereqs.length > 0 ? prereqs : others;
+    if (targets.length === 0) return;
+    w[skillId] = 0;
+    for (const id of targets) {
+      w[id] = (w[id] ?? 0) + share / targets.length;
+      if (!this.skillIds.includes(id)) this.skillIds.push(id);
+    }
+    this.weights = w;
+  }
+
+  /** Skills the session can still draw from (after any easing off). */
+  get activeSkillIds(): string[] {
+    return this.skillIds.filter((id) => !this.weights || (this.weights[id] ?? 0) > 0);
+  }
+
   private pickSkill(): string {
-    const ids = this.config.skillIds;
-    const w = this.config.skillWeights;
+    const ids = this.skillIds;
+    const w = this.weights;
     if (!w) return ids[this.rng.int(0, ids.length - 1)]!;
     const total = ids.reduce((s, id) => s + (w[id] ?? 0), 0);
     let r = this.rng.next() * total;
@@ -234,6 +292,19 @@ export class PracticeSession {
   }
 
   private finishItem(): void {
+    if (this.current && this.config.mode !== 'diagnostic') {
+      const id = this.current.skillId;
+      const list = this.results.get(id) ?? [];
+      list.push(this.currentFirstTryOk);
+      this.results.set(id, list);
+      const recent = list.slice(-STRUGGLE_WINDOW);
+      const misses = recent.filter((ok) => !ok).length;
+      if (!this.flagged.has(id) && misses >= STRUGGLE_MISSES) {
+        this.flagged.add(id);
+        this.pendingStruggle = id;
+      }
+    }
+    this.currentFirstTryOk = false;
     this.current = null;
     this.currentTries = 0;
     this.completed++;

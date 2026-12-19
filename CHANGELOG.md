@@ -5,6 +5,17 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.3.2] — Learning screens and frustration control
+
+### Added
+
+- Lesson card for every skill: the idea, a few steps, a worked example and a long-term habit. Open it
+  from the syllabus ("how to learn this") and go straight to practice.
+- Frustration control: after 3 first-try misses in the last 4 items of a skill, the session pauses with
+  that skill's lesson and offers to continue on the easier prerequisite level.
+- Syllabus domains and topics collapse and expand; upcoming domains start collapsed.
+- Floating back button on long screens (syllabus, lesson, history, data).
+
 ## [0.3.1] — Backup to your own Google Drive
 
 ### Added

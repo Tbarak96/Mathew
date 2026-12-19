@@ -5,10 +5,11 @@ import { UNLOCK_ACCURACY, isAccurate, isOnPace, meetsUnlock, type SkillProgress 
 import { SYLLABUS } from '../../curriculum/syllabus';
 import { getSkill } from '../../curriculum/skills';
 import { t } from '../strings';
+import { BackButton } from './BackButton';
 
 const ACC = Math.round(UNLOCK_ACCURACY * 100);
 
-function SkillRow({ p }: { p: SkillProgress }) {
+function SkillRow({ p, onLesson }: { p: SkillProgress; onLesson: (id: string) => void }) {
   const skill = getSkill(p.skillId);
   const m = p.measures;
   return (
@@ -36,6 +37,9 @@ function SkillRow({ p }: { p: SkillProgress }) {
           </span>
         </span>
         <span class="muted">{t.syllabus.items(p.items)}</span>
+        <button class="link small lesson-link" onClick={() => onLesson(p.skillId)}>
+          {t.lesson.open}
+        </button>
       </div>
       {p.state === 'locked' && (
         <p class="hint small">
@@ -46,7 +50,15 @@ function SkillRow({ p }: { p: SkillProgress }) {
   );
 }
 
-export function Syllabus({ store, onBack }: { store: HistoryStore; onBack: () => void }) {
+export function Syllabus({
+  store,
+  onLesson,
+  onBack,
+}: {
+  store: HistoryStore;
+  onLesson: (skillId: string) => void;
+  onBack: () => void;
+}) {
   const [progress, setProgress] = useState<Record<string, SkillProgress> | null>(null);
   useEffect(() => {
     loadProgress(store).then(setProgress);
@@ -66,19 +78,22 @@ export function Syllabus({ store, onBack }: { store: HistoryStore; onBack: () =>
         const skills = d.topics.flatMap((tp) => tp.skillIds);
         const ready = skills.filter((id) => meetsUnlock(progress[id]?.measures ?? null)).length;
         return (
-          <section class="card domain" key={d.id} data-testid={`domain-${d.id}`}>
-            <div class="row between">
-              <h3>{d.name}</h3>
+          <details class="card domain" key={d.id} data-testid={`domain-${d.id}`} open={skills.length > 0}>
+            <summary>
+              <h3>{d.name}</h3>{' '}
               <span class="muted small">
+                ·{' '}
                 {skills.length ? t.syllabus.domainReady(ready, skills.length) : t.syllabus.release(d.release)}
               </span>
-            </div>
+            </summary>
             {d.topics.map((tp) => (
-              <div class="topic" key={tp.id}>
-                <h4>{tp.name}</h4>
+              <details class="topic" key={tp.id} open>
+                <summary>
+                  <h4>{tp.name}</h4>
+                </summary>
                 <ul class="plain">
                   {tp.skillIds.map((id) => (
-                    <SkillRow key={id} p={progress[id]!} />
+                    <SkillRow key={id} p={progress[id]!} onLesson={onLesson} />
                   ))}
                   {tp.planned.map((name) => (
                     <li class="skill-row planned muted" key={name}>
@@ -89,12 +104,12 @@ export function Syllabus({ store, onBack }: { store: HistoryStore; onBack: () =>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
             ))}
-          </section>
+          </details>
         );
       })}
-      <button onClick={onBack}>{t.back}</button>
+      <BackButton onBack={onBack} />
     </main>
   );
 }

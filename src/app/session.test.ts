@@ -218,4 +218,69 @@ describe('PracticeSession', () => {
       PracticeSession.start({ mode: 'practice', skillIds: ['A.MUL.1'], skillWeights: { 'A.MUL.1': 0 } }, d),
     ).rejects.toThrow();
   });
+
+  describe('frustration control', () => {
+    /** Finishes one item: wrong first (then right) when `miss`, else right at once. */
+    async function play(s: PracticeSession, miss: boolean) {
+      const item = s.next()!;
+      const right = String(Number(item.answer.num));
+      if (miss) await s.submit('0');
+      await s.submit(right);
+      return item.skillId;
+    }
+
+    it('flags a skill after 3 misses in its last 4 items, once per session', async () => {
+      const { deps: d } = deps();
+      const s = await PracticeSession.start({ mode: 'practice', skillIds: ['A.MUL.2'], itemCount: 20 }, d);
+      await play(s, true);
+      await play(s, false);
+      await play(s, true);
+      expect(s.takeStruggle()).toBeNull();
+      await play(s, true);
+      expect(s.takeStruggle()).toBe('A.MUL.2');
+      expect(s.takeStruggle()).toBeNull(); // consumed
+      for (let i = 0; i < 4; i++) await play(s, true);
+      expect(s.takeStruggle()).toBeNull(); // not again in the same session
+    });
+
+    it('easing off moves practice to the easier prerequisite skills', async () => {
+      const { deps: d } = deps();
+      const s = await PracticeSession.start({ mode: 'practice', skillIds: ['A.MUL.2'], itemCount: 40 }, d);
+      s.easeOff('A.MUL.2');
+      expect(s.activeSkillIds.sort()).toEqual(['A.ADD.2', 'A.MUL.1']);
+      const seen = new Set<string>();
+      for (let i = 0; i < 20; i++) seen.add(await play(s, false));
+      expect(seen.has('A.MUL.2')).toBe(false);
+    });
+
+    it('a root skill hands its share to the other skills; alone, it stays', async () => {
+      const { deps: d } = deps();
+      const s = await PracticeSession.start(
+        { mode: 'practice', skillIds: ['A.MUL.1', 'A.ADD.1'], itemCount: 10 },
+        d,
+      );
+      s.easeOff('A.MUL.1');
+      expect(s.activeSkillIds).toEqual(['A.ADD.1']);
+      const { deps: d2 } = deps();
+      const alone = await PracticeSession.start(
+        { mode: 'practice', skillIds: ['A.MUL.1'], itemCount: 10 },
+        d2,
+      );
+      alone.easeOff('A.MUL.1');
+      expect(alone.activeSkillIds).toEqual(['A.MUL.1']);
+    });
+
+    it('never interrupts a diagnostic', async () => {
+      const { deps: d } = deps();
+      const s = await PracticeSession.start(
+        { mode: 'diagnostic', skillIds: ['A.MUL.1'], itemsPerSkill: 5 },
+        d,
+      );
+      for (let i = 0; i < 5; i++) {
+        s.next();
+        await s.submit('0');
+      }
+      expect(s.takeStruggle()).toBeNull();
+    });
+  });
 });

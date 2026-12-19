@@ -128,8 +128,12 @@ test('diagnosis explains fact-recall errors and starts targeted practice', async
     const [a, b] = text.split(' \u00d7 ').map(Number);
     await answer(page, String(a! * (b! + 1))); // neighbouring fact
     await expect(page.getByTestId('feedback')).toHaveText('לא נכון, נסה שוב');
-    await answerCorrectly(page);
+    if (i < 2) await answerCorrectly(page);
+    else await answer(page, await solve(page));
   }
+  // Three first-try misses in a row pause the session (frustration control); carry on as usual.
+  await page.getByRole('button', { name: 'להמשיך כרגיל' }).click();
+  await expect(page.getByTestId('prompt')).toBeVisible();
   await page.getByRole('button', { name: 'סיום מוקדם' }).click();
   const finding = page.getByTestId('finding-facts');
   await expect(finding).toContainText('שליפת עובדות');

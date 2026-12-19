@@ -12,6 +12,7 @@ import { Summary } from './screens/Summary';
 import { History } from './screens/History';
 import { DataScreen } from './screens/Data';
 import { Syllabus } from './screens/Syllabus';
+import { LessonScreen } from './screens/Lesson';
 
 type Screen =
   | { name: 'home' }
@@ -20,6 +21,7 @@ type Screen =
   | { name: 'summary'; session: PracticeSession; test: boolean }
   | { name: 'history' }
   | { name: 'syllabus' }
+  | { name: 'lesson'; skillId: string }
   | { name: 'data' };
 
 export function App({ store }: { store: HistoryStore }) {
@@ -94,7 +96,21 @@ export function App({ store }: { store: HistoryStore }) {
     case 'history':
       return <History store={store} onBack={home} />;
     case 'syllabus':
-      return <Syllabus store={store} onBack={home} />;
+      return (
+        <Syllabus
+          store={store}
+          onLesson={(skillId) => setScreen({ name: 'lesson', skillId })}
+          onBack={home}
+        />
+      );
+    case 'lesson':
+      return (
+        <LessonScreen
+          skillId={screen.skillId}
+          onPractice={() => start({ mode: 'practice', skillIds: [screen.skillId], itemCount: 10 })}
+          onBack={() => setScreen({ name: 'syllabus' })}
+        />
+      );
     case 'data':
       return <DataScreen store={store} onBack={home} />;
   }
