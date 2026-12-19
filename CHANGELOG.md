@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Docs
+
+- Scope confirmed: Quant + Data Insights quant; Verbal outside Mathew.
+- New principles P11 (diagnose before adapting), P12 (exam-independent knowledge map), P13 (mature, minimalist design); F20 two session types.
+
 ## [0.2.0] — Error diagnosis, targeted practice, test sessions
 
 ### Added

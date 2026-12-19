@@ -75,7 +75,9 @@ Rules (enforced by an ESLint `no-restricted-imports` config and a CI test):
 
 ## 4. Knowledge map
 
-Skills are data (`src/curriculum/skills.ts`) validated at test time:
+Skills are data (`src/curriculum/skills.ts`) validated at test time. The map describes mathematics, not
+an exam: GMAT (and later academic goals) are _target profiles_ — a subset of skills plus thresholds —
+layered on top, so the map outlives any single goal (PRD P12).
 
 ```ts
 interface Skill {
