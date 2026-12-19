@@ -3,7 +3,7 @@ import { SKILLS } from '../curriculum/skills';
 import { LESSONS, getLesson } from './lessons';
 
 /** Tiny arithmetic evaluator for worked examples (+ − × ÷ and parentheses); no eval. */
-function evalLtr(expr: string): number {
+function calcExample(expr: string): number {
   const tokens = expr
     .replace(/−/g, '-')
     .replace(/×/g, '*')
@@ -45,8 +45,8 @@ describe('lessons', () => {
   });
 
   it('the example checker itself works', () => {
-    expect(evalLtr('20 × 14 + (3*3)')).toBe(289);
-    expect(evalLtr('83 − 30 + 1')).toBe(54);
+    expect(calcExample('20 × 14 + (3*3)')).toBe(289);
+    expect(calcExample('83 − 30 + 1')).toBe(54);
   });
 
   it('every "=" step of each worked example is arithmetically true', () => {
@@ -56,7 +56,7 @@ describe('lessons', () => {
           .split('=')
           .map((s) => s.trim())
           .filter((s) => /^[\d\s+\-−×÷*/()]+$/.test(s));
-        expect(new Set(sides.map(evalLtr)).size, l.skillId).toBeLessThanOrEqual(1);
+        expect(new Set(sides.map(calcExample)).size, l.skillId).toBeLessThanOrEqual(1);
       }
     }
   });
