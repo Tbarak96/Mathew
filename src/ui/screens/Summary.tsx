@@ -24,7 +24,10 @@ export function Summary({ session, store, test = false, onAgain, onPractice, onH
   const diagnosis = diagnose(session.attempts);
   const [unlocked, setUnlocked] = useState<string[]>([]);
   useEffect(() => {
-    if (store && !test) unlockedBy(store, session.attempts).then(setUnlocked);
+    if (store && !test)
+      unlockedBy(store, session.attempts)
+        .then(setUnlocked)
+        .catch(() => setUnlocked([]));
   }, [store, test, session]);
   return (
     <main class="screen">
