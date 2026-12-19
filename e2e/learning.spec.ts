@@ -14,7 +14,10 @@ test('syllabus topics collapse and expand; back button stays reachable while scr
   await expect(row).toBeHidden();
   await page.getByRole('heading', { name: 'כפל וחילוק' }).click(); // expand again
   await expect(row).toBeVisible();
-  await expect(page.getByTestId('domain-D2').getByText('שברים שקולים וצמצום')).toBeHidden(); // planned domain starts closed
+  // Planned domains start closed. (Assert the state, not visibility: WebKit's visibility check reports
+  // content of open <details> nested inside a closed one as visible.)
+  await expect(page.getByTestId('domain-D2')).not.toHaveAttribute('open', /.*/);
+  await expect(page.getByTestId('domain-D1')).toHaveAttribute('open', /.*/);
 
   await page.mouse.wheel(0, 5000);
   await expect(page.getByRole('button', { name: 'חזרה' })).toBeInViewport();
