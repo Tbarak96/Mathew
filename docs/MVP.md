@@ -12,9 +12,11 @@ clean, exportable performance data that later releases (adaptivity, analytics) w
 1. Skills: A.ADD.1, A.ADD.2, A.SUB.1, A.MUL.1, A.DIV.1, A.MUL.2, A.SQR.1 ([Curriculum](CURRICULUM.md)).
 2. One generator per skill, seeded and versioned; integer answers only.
 3. Practice session: choose one skill (or "mixed") and a length (10 / 20 / 40 items or 5 min).
-4. Per item: show prompt, numeric input, submit, immediate correct/incorrect feedback with the right
-   answer, record response time.
-5. Session summary: accuracy, median time vs target, slowest 3 items, errors list.
+4. Per item: show prompt, numeric input, submit, immediate correct/incorrect feedback. A wrong answer
+   is not revealed; the learner retries (skip offered after 2 wrong tries). Every try is recorded with
+   its response time. _(changed in v0.1.1 after PM feedback)_
+5. Session summary: first-try accuracy, median time vs target, failed tries, accuracy + speed verdict
+   per skill, slowest 3 items, items that needed more than one try.
 6. History screen: per skill — attempts, accuracy, median time, last 10 sessions trend (table + simple sparkline).
 7. Persistence of every attempt and session (IndexedDB).
 8. Export JSON + CSV; import JSON.

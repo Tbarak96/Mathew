@@ -5,6 +5,8 @@ export function attempt(over: Partial<AttemptEvent> = {}): AttemptEvent {
     schemaVersion: SCHEMA_VERSION,
     id: 'a1',
     sessionId: 's1',
+    itemKey: over.id ?? 'a1',
+    tryIndex: 1,
     ts: '2027-01-01T10:00:00.000Z',
     mode: 'practice',
     skillId: 'A.MUL.1',

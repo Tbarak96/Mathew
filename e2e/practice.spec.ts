@@ -19,9 +19,17 @@ test('full 10-item session with feedback and summary', async ({ page }) => {
   for (let i = 0; i < 10; i++) {
     await expect(page.getByTestId('progress')).toHaveText(`תרגיל ${i + 1} מתוך 10`);
     if (i === 3) {
+      // wrong answer: no answer revealed, field cleared, another try on the same item
+      const prompt = await page.getByTestId('prompt').textContent();
       await answer(page, '0');
-      await expect(page.getByTestId('feedback')).toContainText('לא נכון');
-      await page.getByRole('button', { name: 'המשך' }).click();
+      await expect(page.getByTestId('feedback')).toHaveText('לא נכון, נסה שוב');
+      await expect(page.getByRole('textbox', { name: 'תשובה' })).toHaveValue('');
+      await expect(page.getByTestId('failed-tries')).toHaveText('ניסיון אחד שגוי');
+      await expect(page.getByTestId('prompt')).toHaveText(prompt!);
+      await expect(page.getByRole('button', { name: /דלג/ })).toHaveCount(0);
+      await answer(page, await solve(page));
+      await expect(page.getByTestId('feedback')).toContainText('נכון!');
+      await expect(page.getByTestId('feedback')).toBeEmpty();
     } else {
       await answer(page, await solve(page));
       await expect(page.getByTestId('feedback')).toContainText('נכון!');
@@ -30,7 +38,25 @@ test('full 10-item session with feedback and summary', async ({ page }) => {
   }
   await expect(page.getByRole('heading', { name: 'סיכום' })).toBeVisible();
   await expect(page.getByTestId('summary-accuracy')).toHaveText('90%');
+  await expect(page.getByTestId('summary-failed')).toHaveText('1');
   await expect(page.getByTestId('errors').locator('li')).toHaveCount(1);
+  await expect(page.getByTestId('errors')).toContainText('נפתר אחרי 2 ניסיונות');
+  await expect(page.getByTestId('summary-skills')).toContainText(/מדויק|מהיר|דורש עבודה/);
+});
+
+test('skip appears after two wrong tries and never reveals the answer', async ({ page }) => {
+  await startPractice(page, /ריבועים/);
+  const correct = await solve(page);
+  await answer(page, '0');
+  await expect(page.getByTestId('feedback')).toHaveText('לא נכון, נסה שוב');
+  await answer(page, '1');
+  await expect(page.getByTestId('failed-tries')).toHaveText('2 ניסיונות שגויים');
+  await expect(page.locator('main')).not.toContainText(correct);
+  await page.getByRole('button', { name: /דלג/ }).click();
+  await expect(page.getByTestId('progress')).toHaveText('תרגיל 2 מתוך 10');
+  await page.getByRole('button', { name: 'סיום מוקדם' }).click();
+  await expect(page.getByTestId('errors')).toContainText('דילגת');
+  await expect(page.getByTestId('errors')).not.toContainText(correct);
 });
 
 test('invalid input is rejected without counting', async ({ page }) => {

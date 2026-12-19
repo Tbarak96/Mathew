@@ -120,10 +120,13 @@ Starts deliberately simple and transparent (ADR-0002); upgraded only when the da
 Event-sourced: the **attempt log is the single source of truth**; everything else is derived.
 
 ```ts
+// One event per *try*. Schema v2 (v1 = one event per item; migrated on read/import).
 interface AttemptEvent {
-  schemaVersion: 1;
+  schemaVersion: 2;
   id: string; // uuid
   sessionId: string;
+  itemKey: string; // groups the tries of one presented item
+  tryIndex: number; // 1-based
   ts: string; // ISO-8601
   mode: 'practice' | 'benchmark' | 'review' | 'diagnostic';
   skillId: string;
@@ -142,7 +145,7 @@ interface AttemptEvent {
   appVersion: string;
 }
 interface SessionEvent {
-  schemaVersion: 1;
+  schemaVersion: 2;
   id: string;
   startedAt: string;
   endedAt?: string;

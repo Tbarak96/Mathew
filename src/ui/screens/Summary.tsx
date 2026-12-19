@@ -1,5 +1,5 @@
 import type { PracticeSession } from '../../app/session';
-import { summarizeSession } from '../../analytics/stats';
+import { summarizeSession, verdict } from '../../analytics/stats';
 import { getSkill } from '../../curriculum/skills';
 import { t } from '../strings';
 
@@ -20,50 +20,64 @@ export function Summary({ session, onAgain, onHome }: Props) {
             {t.percent(s.accuracy)}
           </div>
           <div class="muted small">
-            {t.summary.accuracy} ({s.correct}/{s.attempts})
+            {t.summary.accuracy} ({s.firstTryCorrect}/{s.items})
           </div>
         </div>
         <div class="kpi">
           <div class="kpi-value">{t.seconds(s.medianCorrectMs)}</div>
           <div class="muted small">{t.summary.median}</div>
         </div>
+        <div class="kpi">
+          <div class="kpi-value" data-testid="summary-failed">
+            {s.failedTries}
+          </div>
+          <div class="muted small">{t.summary.failedTries}</div>
+        </div>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>{t.history.skill}</th>
-            <th>{t.summary.accuracy}</th>
-            <th>{t.history.median}</th>
-            <th>{t.summary.target}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(s.bySkill).map(([id, x]) => {
-            const skill = getSkill(id);
-            const met = x.medianCorrectMs !== null && x.medianCorrectMs <= skill.targetMedianMs;
-            return (
-              <tr key={id}>
-                <td>{skill.name}</td>
-                <td>{t.percent(x.accuracy)}</td>
-                <td class={met ? 'ok' : ''}>{t.seconds(x.medianCorrectMs)}</td>
-                <td class="muted">{t.seconds(skill.targetMedianMs)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table data-testid="summary-skills">
+          <thead>
+            <tr>
+              <th>{t.history.skill}</th>
+              <th>{t.history.accuracy}</th>
+              <th>{t.history.medianVsTarget}</th>
+              <th>{t.summary.verdict}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(s.bySkill).map(([id, x]) => {
+              const skill = getSkill(id);
+              const v = verdict(x, {
+                accuracy: skill.mastery.accuracy,
+                targetMedianMs: skill.targetMedianMs,
+              });
+              return (
+                <tr key={id}>
+                  <td>{skill.name}</td>
+                  <td class="num">{t.percent(x.accuracy)}</td>
+                  <td class="num">
+                    {t.seconds(x.medianCorrectMs)}
+                    <span class="muted"> / {t.seconds(skill.targetMedianMs)}</span>
+                  </td>
+                  <td class={`verdict-${v}`}>{t.verdicts[v]}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
-      {s.attempts > 0 && (
+      {s.items > 0 && (
         <section>
           <h3>{t.summary.slowest}</h3>
           <ul class="plain">
-            {s.slowest.map((a) => (
-              <li key={a.id}>
+            {s.slowest.map((i) => (
+              <li key={i.itemKey}>
                 <span class="math" dir="ltr">
-                  {a.prompt} = {a.correctAnswer}
+                  {i.prompt}
                 </span>{' '}
-                <span class="muted">· {t.seconds(a.responseMs)}</span>
+                <span class="muted">· {t.seconds(i.firstTryMs)}</span>
               </li>
             ))}
           </ul>
@@ -71,24 +85,24 @@ export function Summary({ session, onAgain, onHome }: Props) {
       )}
 
       <section>
-        <h3>{t.summary.errors}</h3>
-        {s.errors.length === 0 ? (
+        <h3>{t.summary.struggled}</h3>
+        {s.struggled.length === 0 ? (
           <p class="ok">{t.summary.noErrors}</p>
         ) : (
           <ul class="plain" data-testid="errors">
-            {s.errors.map((a) => (
-              <li key={a.id}>
+            {s.struggled.map((i) => (
+              <li key={i.itemKey}>
                 <span class="math" dir="ltr">
-                  {a.prompt}
+                  {i.prompt}
                 </span>{' '}
-                · {t.summary.yourAnswer}{' '}
+                · {t.summary.yourAnswers}{' '}
                 <span class="bad" dir="ltr">
-                  {a.userAnswer}
+                  {i.tries
+                    .filter((x) => !x.correct)
+                    .map((x) => x.userAnswer)
+                    .join(', ')}
                 </span>{' '}
-                · {t.summary.correctAnswer}{' '}
-                <span class="ok" dir="ltr">
-                  {a.correctAnswer}
-                </span>
+                · {i.solved ? t.summary.solvedAfter(i.tries.length) : t.summary.skipped}
               </li>
             ))}
           </ul>

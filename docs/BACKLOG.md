@@ -25,17 +25,24 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 | B-016 | Hosting + deploy from `main` (ADR-0003)                                                             | F7      | S    | URL works on iPhone, installable                           | done   |
 | B-017 | Release v0.1.0: CHANGELOG, tag, demo notes                                                          | P8      | S    | AC14                                                       | todo   |
 
+## v0.1.1 — PM feedback (done)
+
+- B-018 Retry without revealing the answer; count failed tries; skip after 2 (F3) — done
+- B-019 Accuracy + speed verdict per skill in summary and history (F5, P1) — done
+
 ## v0.2 — Adaptive core
 
-| ID    | Item                                                                         | Serves  |
-| ----- | ---------------------------------------------------------------------------- | ------- |
-| B-020 | Learner model (EWMA accuracy/speed, Leitner retention) derived from log      | F8, P1  |
-| B-021 | Skill states + unlocking by prerequisites                                    | F8, P5  |
-| B-022 | Next-item policy (weak / review / new mix)                                   | F9      |
-| B-023 | Benchmark mode with fixed blueprints and fresh seeds                         | F10, P9 |
-| B-024 | Error classifiers for D1 (carry, borrow, off-by-10, transposition, wrong op) | F11     |
-| B-025 | Simulated-learner test harness                                               | F9      |
-| B-026 | Export reminder every 7 days                                                 | R2      |
+| ID    | Item                                                                                                                                      | Serves  |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| B-020 | Learner model (EWMA accuracy/speed, Leitner retention) derived from log                                                                   | F8, P1  |
+| B-021 | Skill states + unlocking by prerequisites                                                                                                 | F8, P5  |
+| B-022 | Next-item policy (weak / review / new mix)                                                                                                | F9      |
+| B-023 | Benchmark mode with fixed blueprints and fresh seeds                                                                                      | F10, P9 |
+| B-024 | Error classifiers for D1 (magnitude, carry/borrow, transposition, wrong operation, neighbouring times-table fact)                         | F11     |
+| B-027 | End-of-session diagnosis: likely cause of errors (magnitude sense, technique, fact recall, speed) and what to learn next, in plain Hebrew | F11, P4 |
+| B-028 | "Practice this" button: targeted drill generated from the diagnosis (feeds adaptation)                                                    | F9      |
+| B-025 | Simulated-learner test harness                                                                                                            | F9      |
+| B-026 | Export reminder every 7 days                                                                                                              | R2      |
 
 ## v0.3+ (candidates, refined before each cycle)
 

@@ -14,7 +14,7 @@ interface Props {
 export function Home({ store, onPractice, onDiagnostic, onHistory, onData }: Props) {
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
-    store.loadAll().then((d) => setCount(d.attempts.length));
+    store.loadAll().then((d) => setCount(new Set(d.attempts.map((a) => a.itemKey)).size));
   }, [store]);
 
   return (

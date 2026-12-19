@@ -52,13 +52,13 @@ describe('export file validation', () => {
     ['not json', 'not valid JSON'],
     ['{"format":"other"}', 'not a Mathew export file'],
     ['{"format":"mathew-history","schemaVersion":99}', 'unsupported schema version 99'],
-    ['{"format":"mathew-history","schemaVersion":1}', 'missing data'],
+    ['{"format":"mathew-history","schemaVersion":2}', 'missing data'],
     [
-      '{"format":"mathew-history","schemaVersion":1,"attempts":[{}],"sessions":[]}',
+      '{"format":"mathew-history","schemaVersion":2,"attempts":[{}],"sessions":[]}',
       'invalid attempt at index 0',
     ],
     [
-      '{"format":"mathew-history","schemaVersion":1,"attempts":[],"sessions":[{}]}',
+      '{"format":"mathew-history","schemaVersion":2,"attempts":[],"sessions":[{}]}',
       'invalid session at index 0',
     ],
   ])('rejects %s', (text, error) => {
@@ -68,7 +68,7 @@ describe('export file validation', () => {
 
 describe('import validation (field level)', () => {
   const file = (a: object) =>
-    JSON.stringify({ format: 'mathew-history', schemaVersion: 1, sessions: [], attempts: [a] });
+    JSON.stringify({ format: 'mathew-history', schemaVersion: 2, sessions: [], attempts: [a] });
   it.each([
     ['mode', { mode: 'hacked' }],
     ['device', { device: 'tv' }],
@@ -78,6 +78,9 @@ describe('import validation (field level)', () => {
     ['errorTags element', { errorTags: [1] }],
     ['hintsUsed', { hintsUsed: '0' }],
     ['appVersion', { appVersion: 3 }],
+    ['itemKey', { itemKey: 5 }],
+    ['tryIndex zero', { tryIndex: 0 }],
+    ['tryIndex fraction', { tryIndex: 1.5 }],
   ])('rejects bad %s', (_, over) => {
     expect(parseExportJson(file({ ...attempt(), ...over })).ok).toBe(false);
   });
@@ -86,7 +89,7 @@ describe('import validation (field level)', () => {
   });
   it('rejects a session with a bad mode or non-string skill ids', () => {
     const f = (s: object) =>
-      JSON.stringify({ format: 'mathew-history', schemaVersion: 1, attempts: [], sessions: [s] });
+      JSON.stringify({ format: 'mathew-history', schemaVersion: 2, attempts: [], sessions: [s] });
     expect(parseExportJson(f({ ...session(), mode: 'x' })).ok).toBe(false);
     expect(parseExportJson(f({ ...session(), skillIds: [1] })).ok).toBe(false);
   });
@@ -112,5 +115,41 @@ describe('CSV (AC8)', () => {
     expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
     expect(csv).toContain(',-7,');
     expect(csv).toContain("'@SUM(1)");
+  });
+});
+
+describe('schema migration v1 → v2', () => {
+  const v1 = () => {
+    const { itemKey: _k, tryIndex: _t, ...rest } = attempt({ id: 'old' });
+    void _k;
+    void _t;
+    return { ...rest, schemaVersion: 1 };
+  };
+
+  it('imports a v1 export file, treating each attempt as the only try of its item', () => {
+    const { schemaVersion: _s, ...sess } = session();
+    void _s;
+    const text = JSON.stringify({
+      format: 'mathew-history',
+      schemaVersion: 1,
+      attempts: [v1()],
+      sessions: [{ ...sess, schemaVersion: 1 }],
+    });
+    const r = parseExportJson(text);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.data.attempts[0]).toMatchObject({ schemaVersion: 2, itemKey: 'old', tryIndex: 1 });
+    expect(r.data.sessions[0]?.schemaVersion).toBe(2);
+  });
+
+  it('upgrades v1 records stored in IndexedDB on read, without rewriting them', async () => {
+    const name = `migrate-${dbCounter++}`;
+    const { openDB } = await import('idb');
+    const store = await openIndexedDbStore(name);
+    const db = await openDB(name, 1);
+    await db.add('attempts', v1());
+    const loaded = await store.loadAll();
+    expect(loaded.attempts[0]).toMatchObject({ schemaVersion: 2, itemKey: 'old', tryIndex: 1 });
+    expect((await db.get('attempts', 'old')).schemaVersion).toBe(1);
+    db.close();
   });
 });

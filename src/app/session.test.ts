@@ -40,7 +40,7 @@ describe('PracticeSession', () => {
     for (let i = 0; i < 3; i++) {
       const item = s.next()!;
       const r = await s.submit(String(item.answer.num));
-      expect(r.kind === 'answered' && r.correct).toBe(true);
+      expect(r.kind === 'answered' && r.correct && r.done).toBe(true);
       expect((await store.loadAll()).attempts).toHaveLength(i + 1);
     }
     expect(s.next()).toBeNull();
@@ -58,6 +58,39 @@ describe('PracticeSession', () => {
     const r = await s.submit('-1');
     expect(r.kind === 'answered' && r.attempt.responseMs).toBe(1234);
     expect(r.kind === 'answered' && r.correct).toBe(false);
+    // the next try is timed from the previous wrong answer
+    clock.advance(700);
+    const r2 = await s.submit(String(s.currentItem!.answer.num));
+    expect(r2.kind === 'answered' && r2.attempt.responseMs).toBe(700);
+  });
+
+  it('wrong answers keep the item open for another try; tries share an itemKey', async () => {
+    const { store, deps: d } = deps();
+    const s = await PracticeSession.start({ mode: 'practice', skillIds: ['A.MUL.1'], itemCount: 2 }, d);
+    const item = s.next()!;
+    const r1 = await s.submit('0');
+    expect(r1).toMatchObject({ kind: 'answered', correct: false, done: false, tryIndex: 1 });
+    expect(s.currentItem).toBe(item);
+    expect(s.canSkip()).toBe(false);
+    const r2 = await s.submit(String(item.answer.num));
+    expect(r2).toMatchObject({ correct: true, done: true, tryIndex: 2 });
+    expect(s.completedItems).toBe(1);
+    const all = (await store.loadAll()).attempts;
+    expect(all.map((a) => a.tryIndex)).toEqual([1, 2]);
+    expect(new Set(all.map((a) => a.itemKey)).size).toBe(1);
+  });
+
+  it('skip is offered only after 2 wrong tries and finishes the item', async () => {
+    const { deps: d } = deps();
+    const s = await PracticeSession.start({ mode: 'practice', skillIds: ['A.SQR.1'], itemCount: 1 }, d);
+    s.next();
+    expect(() => s.skip()).toThrow();
+    await s.submit('0');
+    await s.submit('0');
+    expect(s.canSkip()).toBe(true);
+    s.skip();
+    expect(s.next()).toBeNull();
+    expect(s.attempts).toHaveLength(2);
   });
 
   it('rejects unparseable input without recording an attempt', async () => {
@@ -81,9 +114,10 @@ describe('PracticeSession', () => {
     const { clock, deps: d } = deps();
     const s = await PracticeSession.start({ mode: 'practice', skillIds: ['A.MUL.1'], durationMs: 10_000 }, d);
     let answered = 0;
-    while (s.next()) {
+    let item;
+    while ((item = s.next())) {
       clock.advance(3000);
-      await s.submit('0');
+      await s.submit(String(item.answer.num));
       answered++;
     }
     expect(answered).toBe(4);
@@ -101,7 +135,7 @@ describe('PracticeSession', () => {
       let item;
       while ((item = s.next())) {
         prompts.push(item.prompt);
-        await s.submit('0');
+        await s.submit(String(item.answer.num));
       }
       for (let i = 1; i < prompts.length; i++) expect(prompts[i]).not.toBe(prompts[i - 1]);
       expect(prompts.length - new Set(prompts).size).toBeLessThanOrEqual(2);
@@ -117,7 +151,8 @@ describe('PracticeSession', () => {
     let item;
     while ((item = s.next())) {
       seen.push(item.skillId);
-      await s.submit('1');
+      const r = await s.submit('1'); // diagnostic: one try, even when wrong
+      expect(r.kind === 'answered' && r.done).toBe(true);
     }
     expect(seen).toEqual(['A.ADD.1', 'A.ADD.1', 'A.MUL.1', 'A.MUL.1']);
     const all = await store.loadAll();
@@ -135,7 +170,8 @@ describe('PracticeSession', () => {
     let item;
     while ((item = s.next())) {
       clock.advance(500 + i * 100);
-      await s.submit(i % 4 === 0 ? '0' : String(item.answer.num));
+      if (i % 4 === 0) await s.submit('0'); // one wrong try first
+      await s.submit(String(item.answer.num));
       i++;
     }
     const stored = (await store.loadAll()).attempts.filter((a) => a.sessionId === s.id);
