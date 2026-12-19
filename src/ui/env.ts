@@ -34,3 +34,52 @@ export function download(filename: string, content: string, type: string): void 
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export type SaveResult = 'saved' | 'shared' | 'downloaded' | 'cancelled';
+
+interface WritableLike {
+  write(data: Blob): Promise<void>;
+  close(): Promise<void>;
+}
+type SavePicker = (opts: unknown) => Promise<{ createWritable(): Promise<WritableLike> }>;
+
+/**
+ * Saves a backup file where the learner chooses (ADR-0004): the share sheet on a phone ("Save to Files →
+ * Google Drive"), the system save dialog on desktop Chrome/Edge (pick the Google Drive folder), or a
+ * plain download elsewhere. Nothing is sent anywhere by the app itself.
+ */
+export async function saveBackupFile(name: string, content: string): Promise<SaveResult> {
+  const blob = new Blob([content], { type: 'application/json' });
+  try {
+    const file = new File([blob], name, { type: 'application/json' });
+    if (detectDevice() === 'mobile' && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      return 'shared';
+    }
+    const picker = (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+    if (picker) {
+      const handle = await picker({
+        suggestedName: name,
+        types: [{ description: 'Mathew backup', accept: { 'application/json': ['.json'] } }],
+      });
+      const w = await handle.createWritable();
+      await w.write(blob);
+      await w.close();
+      return 'saved';
+    }
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled';
+    // Any other failure (e.g. sharing not allowed): fall back to a download below.
+  }
+  download(name, content, 'application/json');
+  return 'downloaded';
+}
+
+/** Whether the browser promised not to evict our data; null if it cannot tell. */
+export async function storagePersisted(): Promise<boolean | null> {
+  try {
+    return (await navigator.storage?.persisted?.()) ?? null;
+  } catch {
+    return null;
+  }
+}

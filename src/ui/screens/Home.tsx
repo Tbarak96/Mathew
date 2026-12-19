@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { HistoryStore } from '../../storage/store';
 import { t } from '../strings';
 import { APP_VERSION } from '../env';
+import { backupDue, daysSinceBackup } from '../../app/backup';
 
 interface Props {
   store: HistoryStore;
@@ -15,9 +16,13 @@ interface Props {
 
 export function Home({ store, onPractice, onTest, onDiagnostic, onSyllabus, onHistory, onData }: Props) {
   const [count, setCount] = useState<number | null>(null);
+  const [lastBackup, setLastBackup] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     store.loadAll().then((d) => setCount(new Set(d.attempts.map((a) => a.itemKey)).size));
+    store.getLastBackup().then(setLastBackup);
   }, [store]);
+  const now = Date.now();
+  const remind = count !== null && lastBackup !== undefined && backupDue(lastBackup, now, count);
 
   return (
     <main class="screen home">
@@ -25,6 +30,14 @@ export function Home({ store, onPractice, onTest, onDiagnostic, onSyllabus, onHi
         <h1>{t.appName}</h1>
         <p class="muted">{t.tagline}</p>
       </header>
+      {remind && (
+        <p class="unlocked warn-box" data-testid="backup-reminder" role="status">
+          {t.home.backupDue(daysSinceBackup(lastBackup ?? null, now))}{' '}
+          <button class="link" onClick={onData}>
+            {t.data.backup}
+          </button>
+        </p>
+      )}
       <nav class="stack">
         <button class="primary big" onClick={onPractice}>
           {t.home.practice}
