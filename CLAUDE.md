@@ -13,7 +13,8 @@ changing behaviour.
 3. **Engines are deterministic**: inject time and randomness (`Clock`, `Rng`). No `Date.now()` or
    `Math.random()` in `src/math|curriculum|pedagogy|adaptive|analytics`.
 4. **The attempt log is the source of truth.** Learner state is derived. Never mutate or delete
-   stored events; schema changes need a version bump and a migration with tests.
+   stored events; schema changes need a version bump and a migration with tests. The single
+   exception is the learner's own full reset from the data screen.
 5. **Generators are versioned.** Any change that alters output for a given seed bumps `version` and
    adds a golden snapshot; old versions remain reproducible.
 6. **No feature without a need.** Every change must map to a PRD requirement (F#/NF#) or a backlog

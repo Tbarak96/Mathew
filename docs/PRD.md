@@ -92,6 +92,8 @@ Priority: **M** = MVP (v0.1), **N** = next releases, **L** = later.
 | F15 | GMAT-style multiple-choice problem sets with pacing (21 items / 45 min)                                                                                             | N (v0.6)                                          |
 | F16 | External practice log: record results from official GMAT materials (source, question id, topic, time, correct, error type) without question text                    | N (v0.3)                                          |
 | F17 | Cross-device sync                                                                                                                                                   | L — only if export/import proves painful (see Q6) |
+| F18 | Test session: practise or check the app without saving or affecting evaluation                                                                                      | M (v0.2.0)                                        |
+| F19 | Learner can reset all local history (with confirmation and backup prompt)                                                                                           | M (v0.2.0)                                        |
 
 ## 7. Non-functional requirements
 

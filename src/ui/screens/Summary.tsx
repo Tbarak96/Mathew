@@ -4,20 +4,23 @@ import { getSkill } from '../../curriculum/skills';
 import { t } from '../strings';
 import { diagnose } from '../../pedagogy/diagnose';
 import { DiagnosisPanel } from './Diagnosis';
+import { TestBanner } from './TestBanner';
 
 interface Props {
   session: PracticeSession;
+  test?: boolean;
   onAgain?: () => void;
   onPractice?: (skillIds: string[]) => void;
   onHome: () => void;
 }
 
-export function Summary({ session, onAgain, onPractice, onHome }: Props) {
+export function Summary({ session, test = false, onAgain, onPractice, onHome }: Props) {
   const s = summarizeSession(session.attempts);
   const diagnosis = diagnose(session.attempts);
   return (
     <main class="screen">
       <h2>{t.summary.title}</h2>
+      {test && <TestBanner />}
       <div class="kpis">
         <div class="kpi">
           <div class="kpi-value" data-testid="summary-accuracy">

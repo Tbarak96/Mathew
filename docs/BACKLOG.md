@@ -38,11 +38,16 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 | B-021 | Skill states + unlocking by prerequisites                                                                                                 | F8, P5  |
 | B-022 | Next-item policy (weak / review / new mix)                                                                                                | F9      |
 | B-023 | Benchmark mode with fixed blueprints and fresh seeds                                                                                      | F10, P9 |
-| B-024 | Error classifiers for D1 (magnitude, carry/borrow, transposition, wrong operation, neighbouring times-table fact)                         | F11     |
-| B-027 | End-of-session diagnosis: likely cause of errors (magnitude sense, technique, fact recall, speed) and what to learn next, in plain Hebrew | F11, P4 |
-| B-028 | "Practice this" button: targeted drill generated from the diagnosis (feeds adaptation)                                                    | F9      |
+| B-024 | Error classifiers for D1 (magnitude, carry/borrow, transposition, wrong operation, neighbouring times-table fact)                         | F11     | done |
+| B-027 | End-of-session diagnosis: likely cause of errors (magnitude sense, technique, fact recall, speed) and what to learn next, in plain Hebrew | F11, P4 | done |
+| B-028 | "Practice this" button: targeted drill generated from the diagnosis (feeds adaptation)                                                    | F9      | done |
 | B-025 | Simulated-learner test harness                                                                                                            | F9      |
 | B-026 | Export reminder every 7 days                                                                                                              | R2      |
+
+## v0.2.0 — also delivered
+
+- B-040 Test session (not saved, not evaluated) (F18) — done
+- B-041 History reset with confirmation (F19) — done
 
 ## v0.3+ (candidates, refined before each cycle)
 

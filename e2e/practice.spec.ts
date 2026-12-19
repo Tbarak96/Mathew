@@ -95,7 +95,7 @@ test('AC7: export JSON, then import into a fresh profile', async ({ page, browse
   for (let i = 0; i < 2; i++) await answerCorrectly(page);
   await page.getByRole('button', { name: 'סיום מוקדם' }).click();
   await page.getByRole('button', { name: 'למסך הבית' }).click();
-  await page.getByRole('button', { name: 'ייצוא וייבוא' }).click();
+  await page.getByRole('button', { name: 'ייצוא, ייבוא ואיפוס' }).click();
   const [jsonDl] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'ייצוא מלא (JSON)' }).click(),
@@ -112,7 +112,7 @@ test('AC7: export JSON, then import into a fresh profile', async ({ page, browse
   const p2 = await fresh.newPage();
   await p2.goto('/');
   await expect(p2.getByTestId('total-attempts')).toHaveText('0 תרגילים נשמרו עד עכשיו');
-  await p2.getByRole('button', { name: 'ייצוא וייבוא' }).click();
+  await p2.getByRole('button', { name: 'ייצוא, ייבוא ואיפוס' }).click();
   await p2.getByTestId('import-input').setInputFiles(jsonPath);
   await expect(p2.getByTestId('data-message')).toHaveText('יובאו 2 תרגילים ו-1 סבבים חדשים');
   await p2.getByTestId('import-input').setInputFiles([]);
@@ -136,4 +136,37 @@ test('diagnosis explains fact-recall errors and starts targeted practice', async
   await expect(finding).toContainText('3 תרגילים');
   await finding.getByRole('button', { name: 'תרגול ממוקד בזה' }).click();
   await expect(page.getByTestId('progress')).toHaveText('תרגיל 1 מתוך 10');
+});
+
+test('test session is not saved and does not count', async ({ page }) => {
+  await page.getByRole('button', { name: 'סשן בדיקה (לא נשמר)' }).click();
+  await expect(page.getByTestId('test-banner')).toBeVisible();
+  await page.getByLabel(/לוח הכפל עד 12/).check();
+  await page.getByLabel('10 תרגילים').check();
+  await page.getByRole('button', { name: 'התחלה' }).click();
+  await expect(page.getByTestId('test-banner')).toBeVisible();
+  await answerCorrectly(page);
+  await answerCorrectly(page);
+  await page.getByRole('button', { name: 'סיום מוקדם' }).click();
+  await expect(page.getByTestId('test-banner')).toBeVisible();
+  await expect(page.getByTestId('summary-accuracy')).toHaveText('100%');
+  await page.getByRole('button', { name: 'למסך הבית' }).click();
+  await expect(page.getByTestId('total-attempts')).toHaveText('0 תרגילים נשמרו עד עכשיו');
+});
+
+test('reset history asks for confirmation and clears everything', async ({ page }) => {
+  await startPractice(page, /ריבועים/);
+  await answerCorrectly(page);
+  await page.getByRole('button', { name: 'סיום מוקדם' }).click();
+  await page.getByRole('button', { name: 'למסך הבית' }).click();
+  await expect(page.getByTestId('total-attempts')).toHaveText('תרגיל אחד נשמר עד עכשיו');
+  await page.getByRole('button', { name: 'ייצוא, ייבוא ואיפוס' }).click();
+  await page.getByRole('button', { name: 'איפוס היסטוריה' }).click();
+  await page.getByRole('button', { name: 'ביטול' }).click();
+  await page.getByRole('button', { name: 'איפוס היסטוריה' }).click();
+  await expect(page.getByTestId('reset-confirm')).toContainText('אי אפשר לבטל');
+  await page.getByRole('button', { name: 'כן, למחוק הכול' }).click();
+  await expect(page.getByTestId('data-message')).toHaveText('ההיסטוריה אופסה. אפשר להתחיל מחדש.');
+  await page.getByRole('button', { name: 'חזרה' }).click();
+  await expect(page.getByTestId('total-attempts')).toHaveText('0 תרגילים נשמרו עד עכשיו');
 });

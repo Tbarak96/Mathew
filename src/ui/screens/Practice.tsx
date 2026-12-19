@@ -2,12 +2,21 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PracticeSession } from '../../app/session';
 import type { Item } from '../../math';
 import { t } from '../strings';
+import { TestBanner } from './TestBanner';
 
 type Feedback = null | 'correct' | 'wrong' | 'invalid';
 
 const AUTO_ADVANCE_MS = 450;
 
-export function Practice({ session, onDone }: { session: PracticeSession; onDone: () => void }) {
+export function Practice({
+  session,
+  test = false,
+  onDone,
+}: {
+  session: PracticeSession;
+  test?: boolean;
+  onDone: () => void;
+}) {
   const [item, setItem] = useState<Item | null>(() => session.next());
   const [value, setValue] = useState('');
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -85,6 +94,7 @@ export function Practice({ session, onDone }: { session: PracticeSession; onDone
           {t.practice.quit}
         </button>
       </div>
+      {test && <TestBanner />}
       {diagnostic && <p class="hint">{t.practice.diagnosticNote}</p>}
       <form
         class="card"
