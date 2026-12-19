@@ -6,6 +6,7 @@ export const t = {
     practice: 'תרגול',
     diagnostic: 'אבחון פתיחה',
     diagnosticHint: '5 תרגילים בכל מיומנות, בלי משוב עד הסוף. מומלץ פעם אחת בהתחלה.',
+    syllabus: 'סילבוס והתקדמות',
     history: 'היסטוריה',
     data: 'ייצוא, ייבוא ואיפוס',
     test: 'סשן בדיקה (לא נשמר)',
@@ -15,7 +16,9 @@ export const t = {
   setup: {
     title: 'תרגול חדש',
     skill: 'מיומנות',
-    mixed: 'מעורב (כל המיומנויות)',
+    smart: 'תרגול חכם (לפי ההתקדמות שלך)',
+    smartHint: 'רוב התרגילים מהמיומנויות שבלמידה, חלק מהרמה הבאה שנפתחה, ומעט חזרה על מה שכבר נשלט.',
+    mixed: 'כל המיומנויות באקראי',
     length: 'אורך',
     items: (n: number) => `${n} תרגילים`,
     minutes: (n: number) => `${n} דקות`,
@@ -48,6 +51,7 @@ export const t = {
     skipped: 'דילגת',
     solvedAfter: (n: number) => `נפתר אחרי ${n} ניסיונות`,
     again: 'עוד סבב',
+    unlocked: (names: string) => `נפתחה רמה חדשה: ${names}. תרגילים ממנה ישולבו מעכשיו בתרגול החכם.`,
     home: 'למסך הבית',
   },
   history: {
@@ -124,6 +128,28 @@ export const t = {
       slip: 'להאט מעט. דיוק קודם למהירות, והמהירות תבוא.',
       speed: 'סבבים קצרים של 5 דקות במיומנות הזאת, כמה פעמים בשבוע.',
     } as Record<string, string>,
+  },
+  syllabus: {
+    title: 'סילבוס והתקדמות',
+    explain: (acc: number) =>
+      `לכל מיומנות שני מדדים נפרדים, על 20 התרגילים האחרונים: דיוק (אחוז התשובות הנכונות בניסיון הראשון) וקצב (הזמן החציוני של תשובה נכונה מול היעד). כשמיומנות מגיעה לדיוק ${acc}% ומעלה וגם לקצב בתוך היעד, נפתחת הרמה הבאה ומשתלבת בתרגול החכם. מיומנות נשלטת כשהיא עוברת גם את רף הדיוק הגבוה שלה, עם מספיק תרגילים.`,
+    overall: (mastered: number, active: number, available: number) =>
+      `נשלטו ${mastered} מתוך ${available} מיומנויות זמינות · ${active} בלמידה ובתרגול`,
+    domainReady: (ready: number, total: number) => `${ready} מתוך ${total} עברו את הרף`,
+    states: {
+      locked: 'נעול',
+      unassessed: 'טרם נבדק',
+      learning: 'בלמידה',
+      practicing: 'בתרגול',
+      mastered: 'נשלט',
+    } as Record<string, string>,
+    accuracy: 'דיוק',
+    pace: 'קצב',
+    target: 'יעד',
+    items: (n: number) => (n === 1 ? 'תרגיל אחד' : `${n} תרגילים`),
+    blockedBy: (acc: number, names: string) => `ייפתח כש${names}: דיוק ${acc}% ומעלה וקצב בתוך היעד`,
+    planned: 'בקרוב',
+    release: (r: string) => `צפוי בגרסה ${r}`,
   },
   verdicts: {
     fluent: 'מדויק ומהיר',

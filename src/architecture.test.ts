@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Module boundaries (Architecture §2) and determinism rules (CLAUDE.md), checked on source text. */
-const ENGINES = ['math', 'curriculum', 'pedagogy', 'analytics', 'storage'];
+const ENGINES = ['math', 'curriculum', 'pedagogy', 'adaptive', 'analytics', 'storage'];
 const root = join(__dirname);
 
 function files(dir: string): string[] {

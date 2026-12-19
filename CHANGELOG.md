@@ -5,6 +5,18 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.3.0] — Syllabus progress and smart practice
+
+### Added
+
+- Syllabus screen: domains → topics → skills, with state (locked, not assessed, learning, practising,
+  mastered), accuracy and pace vs target shown separately, what unlocks each locked skill, and upcoming topics.
+- Adaptive engine (`src/adaptive`): per-skill accuracy and pace over the last 20 items; the next level
+  opens at accuracy ≥ 80% and pace within target.
+- Smart practice (default): 60% current skills (further from the bar more often), 25% newly opened next
+  level, 15% review.
+- Session summary announces newly opened skills.
+
 ### Docs
 
 - Scope confirmed: Quant + Data Insights quant; Verbal outside Mathew.

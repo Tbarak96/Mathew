@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'preact/hooks';
 import type { PracticeSession } from '../../app/session';
+import { unlockedBy } from '../../app/progress';
+import type { HistoryStore } from '../../storage/store';
 import { summarizeSession, verdict } from '../../analytics/stats';
 import { getSkill } from '../../curriculum/skills';
 import { t } from '../strings';
@@ -8,15 +11,24 @@ import { TestBanner } from './TestBanner';
 
 interface Props {
   session: PracticeSession;
+  /** The real store; used to tell which skills this session opened. */
+  store?: HistoryStore;
   test?: boolean;
   onAgain?: () => void;
   onPractice?: (skillIds: string[]) => void;
   onHome: () => void;
 }
 
-export function Summary({ session, test = false, onAgain, onPractice, onHome }: Props) {
+export function Summary({ session, store, test = false, onAgain, onPractice, onHome }: Props) {
   const s = summarizeSession(session.attempts);
   const diagnosis = diagnose(session.attempts);
+  const [unlocked, setUnlocked] = useState<string[]>([]);
+  useEffect(() => {
+    if (store && !test)
+      unlockedBy(store, session.attempts)
+        .then(setUnlocked)
+        .catch(() => setUnlocked([]));
+  }, [store, test, session]);
   return (
     <main class="screen">
       <h2>{t.summary.title}</h2>
@@ -41,6 +53,12 @@ export function Summary({ session, test = false, onAgain, onPractice, onHome }: 
           <div class="muted small">{t.summary.failedTries}</div>
         </div>
       </div>
+
+      {unlocked.length > 0 && (
+        <p class="unlocked" data-testid="unlocked" role="status">
+          {t.summary.unlocked(unlocked.map((id) => getSkill(id).name).join(', '))}
+        </p>
+      )}
 
       {s.items > 0 && <DiagnosisPanel diagnosis={diagnosis} onPractice={onPractice} />}
 
