@@ -5,25 +5,25 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 
 ## v0.1 — MVP (ordered)
 
-| ID    | Item                                                                                                | Serves  | Size | Acceptance                                                 | Status                     |
-| ----- | --------------------------------------------------------------------------------------------------- | ------- | ---- | ---------------------------------------------------------- | -------------------------- |
-| B-001 | Project scaffold: Vite + TS strict + Preact, ESLint/Prettier, Vitest, Playwright, GitHub Actions CI | P8      | M    | CI green on empty app; lint, typecheck, unit, e2e jobs run | done                       |
-| B-002 | Module boundaries lint rule + architecture test                                                     | P2      | S    | Importing UI from `src/math` fails CI                      | done                       |
-| B-003 | `math/rng` seeded PRNG                                                                              | F1      | S    | TESTING: rng                                               | done                       |
-| B-004 | `math/rational` exact numbers (integer subset needed now, full type for later)                      | F2, P3  | M    | TESTING: rational                                          | done                       |
-| B-005 | `math/parse` + `check` (integers)                                                                   | F2      | S    | AC3                                                        | done                       |
-| B-006 | 7 generators for MVP skills, versioned, with golden snapshots                                       | F1      | M    | AC1, AC2                                                   | done                       |
-| B-007 | `curriculum/skills.ts` for MVP skills + graph validation tests                                      | P5      | S    | DAG tests                                                  | done                       |
-| B-008 | `storage`: event schema v1, IndexedDB repo, append per attempt                                      | F4, NF3 | M    | AC6                                                        | done                       |
-| B-009 | Export JSON/CSV, import JSON (idempotent)                                                           | F6      | M    | AC7, AC8                                                   | done                       |
-| B-010 | `analytics`: session summary + per-skill stats                                                      | F3, F5  | S    | AC9                                                        | done                       |
-| B-011 | Session service: item sequence, timing (injected clock), no immediate repeats                       | F3      | M    | AC4, AC5                                                   | done                       |
-| B-012 | UI: Home, Practice, Summary                                                                         | F3, F7  | L    | AC11, AC12                                                 | done                       |
-| B-013 | UI: History + Export screens                                                                        | F5, F6  | M    | —                                                          | done                       |
-| B-014 | Diagnostic mode                                                                                     | F3, G1  | S    | 5 items/skill, results stored with `mode: "diagnostic"`    | done                       |
-| B-015 | PWA manifest + service worker, offline                                                              | F7, NF2 | S    | AC10                                                       | done                       |
-| B-016 | Hosting + deploy from `main` (ADR-0003)                                                             | F7      | S    | URL works on iPhone, installable                           | blocked: PM hosting choice |
-| B-017 | Release v0.1.0: CHANGELOG, tag, demo notes                                                          | P8      | S    | AC14                                                       | todo                       |
+| ID    | Item                                                                                                | Serves  | Size | Acceptance                                                 | Status |
+| ----- | --------------------------------------------------------------------------------------------------- | ------- | ---- | ---------------------------------------------------------- | ------ |
+| B-001 | Project scaffold: Vite + TS strict + Preact, ESLint/Prettier, Vitest, Playwright, GitHub Actions CI | P8      | M    | CI green on empty app; lint, typecheck, unit, e2e jobs run | done   |
+| B-002 | Module boundaries lint rule + architecture test                                                     | P2      | S    | Importing UI from `src/math` fails CI                      | done   |
+| B-003 | `math/rng` seeded PRNG                                                                              | F1      | S    | TESTING: rng                                               | done   |
+| B-004 | `math/rational` exact numbers (integer subset needed now, full type for later)                      | F2, P3  | M    | TESTING: rational                                          | done   |
+| B-005 | `math/parse` + `check` (integers)                                                                   | F2      | S    | AC3                                                        | done   |
+| B-006 | 7 generators for MVP skills, versioned, with golden snapshots                                       | F1      | M    | AC1, AC2                                                   | done   |
+| B-007 | `curriculum/skills.ts` for MVP skills + graph validation tests                                      | P5      | S    | DAG tests                                                  | done   |
+| B-008 | `storage`: event schema v1, IndexedDB repo, append per attempt                                      | F4, NF3 | M    | AC6                                                        | done   |
+| B-009 | Export JSON/CSV, import JSON (idempotent)                                                           | F6      | M    | AC7, AC8                                                   | done   |
+| B-010 | `analytics`: session summary + per-skill stats                                                      | F3, F5  | S    | AC9                                                        | done   |
+| B-011 | Session service: item sequence, timing (injected clock), no immediate repeats                       | F3      | M    | AC4, AC5                                                   | done   |
+| B-012 | UI: Home, Practice, Summary                                                                         | F3, F7  | L    | AC11, AC12                                                 | done   |
+| B-013 | UI: History + Export screens                                                                        | F5, F6  | M    | —                                                          | done   |
+| B-014 | Diagnostic mode                                                                                     | F3, G1  | S    | 5 items/skill, results stored with `mode: "diagnostic"`    | done   |
+| B-015 | PWA manifest + service worker, offline                                                              | F7, NF2 | S    | AC10                                                       | done   |
+| B-016 | Hosting + deploy from `main` (ADR-0003)                                                             | F7      | S    | URL works on iPhone, installable                           | done   |
+| B-017 | Release v0.1.0: CHANGELOG, tag, demo notes                                                          | P8      | S    | AC14                                                       | todo   |
 
 ## v0.2 — Adaptive core
 
