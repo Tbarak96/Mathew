@@ -120,3 +120,20 @@ test('AC7: export JSON, then import into a fresh profile', async ({ page, browse
   await expect(p2.getByTestId('data-message')).toHaveText('יובאו 0 תרגילים ו-0 סבבים חדשים');
   await fresh.close();
 });
+
+test('diagnosis explains fact-recall errors and starts targeted practice', async ({ page }) => {
+  await startPractice(page, /לוח הכפל עד 12/);
+  for (let i = 0; i < 3; i++) {
+    const text = (await page.getByTestId('prompt').textContent())!.replace('=', '').trim();
+    const [a, b] = text.split(' \u00d7 ').map(Number);
+    await answer(page, String(a! * (b! + 1))); // neighbouring fact
+    await expect(page.getByTestId('feedback')).toHaveText('לא נכון, נסה שוב');
+    await answerCorrectly(page);
+  }
+  await page.getByRole('button', { name: 'סיום מוקדם' }).click();
+  const finding = page.getByTestId('finding-facts');
+  await expect(finding).toContainText('שליפת עובדות');
+  await expect(finding).toContainText('3 תרגילים');
+  await finding.getByRole('button', { name: 'תרגול ממוקד בזה' }).click();
+  await expect(page.getByTestId('progress')).toHaveText('תרגיל 1 מתוך 10');
+});

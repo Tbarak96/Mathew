@@ -1,7 +1,7 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
-const engines = ['math', 'curriculum', 'analytics', 'storage'];
+const engines = ['math', 'curriculum', 'pedagogy', 'analytics', 'storage'];
 const forbiddenFromEngines = ['**/ui/**', '**/app/**'];
 
 export default tseslint.config(

@@ -68,6 +68,7 @@ export function App({ store }: { store: HistoryStore }) {
         <Summary
           session={screen.session}
           onAgain={lastConfig && lastConfig.mode === 'practice' ? () => start(lastConfig) : undefined}
+          onPractice={(skillIds) => start({ mode: 'practice', skillIds, itemCount: 10 })}
           onHome={home}
         />
       );

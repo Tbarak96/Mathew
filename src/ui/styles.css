@@ -274,3 +274,27 @@ footer {
 .verdict-accurate-slow {
   color: var(--warn);
 }
+.diagnosis {
+  gap: 10px;
+}
+.diagnosis h3 {
+  margin: 0;
+}
+.finding {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.finding p {
+  margin: 0;
+}
+.finding button {
+  align-self: flex-start;
+}
+.tip {
+  background: #f1f6fb;
+  border-radius: 8px;
+  padding: 6px 8px;
+}

@@ -59,7 +59,14 @@ export default defineConfig({
     environment: 'node',
     coverage: {
       provider: 'v8',
-      include: ['src/math/**', 'src/analytics/**', 'src/storage/**', 'src/curriculum/**', 'src/app/**'],
+      include: [
+        'src/math/**',
+        'src/analytics/**',
+        'src/storage/**',
+        'src/curriculum/**',
+        'src/pedagogy/**',
+        'src/app/**',
+      ],
       exclude: ['**/*.test.ts', '**/*.snap', 'src/test-fixtures.ts'],
       thresholds: { lines: 90 },
     },

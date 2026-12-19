@@ -2,15 +2,19 @@ import type { PracticeSession } from '../../app/session';
 import { summarizeSession, verdict } from '../../analytics/stats';
 import { getSkill } from '../../curriculum/skills';
 import { t } from '../strings';
+import { diagnose } from '../../pedagogy/diagnose';
+import { DiagnosisPanel } from './Diagnosis';
 
 interface Props {
   session: PracticeSession;
   onAgain?: () => void;
+  onPractice?: (skillIds: string[]) => void;
   onHome: () => void;
 }
 
-export function Summary({ session, onAgain, onHome }: Props) {
+export function Summary({ session, onAgain, onPractice, onHome }: Props) {
   const s = summarizeSession(session.attempts);
+  const diagnosis = diagnose(session.attempts);
   return (
     <main class="screen">
       <h2>{t.summary.title}</h2>
@@ -34,6 +38,8 @@ export function Summary({ session, onAgain, onHome }: Props) {
           <div class="muted small">{t.summary.failedTries}</div>
         </div>
       </div>
+
+      {s.items > 0 && <DiagnosisPanel diagnosis={diagnosis} onPractice={onPractice} />}
 
       <div class="table-wrap">
         <table data-testid="summary-skills">

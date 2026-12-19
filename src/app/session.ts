@@ -9,6 +9,7 @@ import {
   type Rng,
 } from '../math';
 import { getSkill } from '../curriculum/skills';
+import { classifyError } from '../pedagogy/classify';
 import {
   SCHEMA_VERSION,
   type AttemptEvent,
@@ -191,7 +192,7 @@ export class PracticeSession {
       correct,
       responseMs: Math.max(0, now - this.shownAtMs),
       hintsUsed: 0,
-      errorTags: [],
+      errorTags: correct ? [] : classifyError(item, Number(parsed.value.num)),
       device: this.deps.device,
       appVersion: this.deps.appVersion,
     };
