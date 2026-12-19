@@ -1,0 +1,92 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generator add.2d1d > golden snapshot (bump version if this changes) 1`] = `
+{
+  "prompts": [
+    "35 + 3",
+    "13 + 9",
+    "28 + 9",
+    "25 + 8",
+    "40 + 9",
+  ],
+  "version": 1,
+}
+`;
+
+exports[`generator add.2d2d > golden snapshot (bump version if this changes) 1`] = `
+{
+  "prompts": [
+    "35 + 31",
+    "13 + 97",
+    "28 + 94",
+    "25 + 88",
+    "40 + 93",
+  ],
+  "version": 1,
+}
+`;
+
+exports[`generator div.facts > golden snapshot (bump version if this changes) 1`] = `
+{
+  "prompts": [
+    "20 ÷ 5",
+    "24 ÷ 2",
+    "48 ÷ 4",
+    "33 ÷ 3",
+    "60 ÷ 5",
+  ],
+  "version": 1,
+}
+`;
+
+exports[`generator mul.2d1d > golden snapshot (bump version if this changes) 1`] = `
+{
+  "prompts": [
+    "36 × 4",
+    "14 × 9",
+    "29 × 9",
+    "25 × 9",
+    "41 × 9",
+  ],
+  "version": 1,
+}
+`;
+
+exports[`generator mul.facts > golden snapshot (bump version if this changes) 1`] = `
+{
+  "prompts": [
+    "5 × 4",
+    "2 × 12",
+    "4 × 12",
+    "3 × 11",
+    "5 × 12",
+  ],
+  "version": 1,
+}
+`;
+
+exports[`generator sqr.1to25 > golden snapshot (bump version if this changes) 1`] = `
+{
+  "prompts": [
+    "8²",
+    "2²",
+    "6²",
+    "6²",
+    "10²",
+  ],
+  "version": 1,
+}
+`;
+
+exports[`generator sub.2d > golden snapshot (bump version if this changes) 1`] = `
+{
+  "prompts": [
+    "42 − 6",
+    "22 − 13",
+    "36 − 15",
+    "33 − 12",
+    "46 − 12",
+  ],
+  "version": 1,
+}
+`;
