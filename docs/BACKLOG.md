@@ -1,0 +1,47 @@
+# Mathew — Backlog
+
+Every item cites the requirement (F#/NF#) or goal (G#) it serves (PRD R5). Status: `todo` / `doing` / `done`.
+Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
+
+## v0.1 — MVP (ordered)
+
+| ID | Item | Serves | Size | Acceptance |
+|---|---|---|---|---|
+| B-001 | Project scaffold: Vite + TS strict + Preact, ESLint/Prettier, Vitest, Playwright, GitHub Actions CI | P8 | M | CI green on empty app; lint, typecheck, unit, e2e jobs run |
+| B-002 | Module boundaries lint rule + architecture test | P2 | S | Importing UI from `src/math` fails CI |
+| B-003 | `math/rng` seeded PRNG | F1 | S | TESTING: rng |
+| B-004 | `math/rational` exact numbers (integer subset needed now, full type for later) | F2, P3 | M | TESTING: rational |
+| B-005 | `math/parse` + `check` (integers) | F2 | S | AC3 |
+| B-006 | 7 generators for MVP skills, versioned, with golden snapshots | F1 | M | AC1, AC2 |
+| B-007 | `curriculum/skills.ts` for MVP skills + graph validation tests | P5 | S | DAG tests |
+| B-008 | `storage`: event schema v1, IndexedDB repo, append per attempt | F4, NF3 | M | AC6 |
+| B-009 | Export JSON/CSV, import JSON (idempotent) | F6 | M | AC7, AC8 |
+| B-010 | `analytics`: session summary + per-skill stats | F3, F5 | S | AC9 |
+| B-011 | Session service: item sequence, timing (injected clock), no immediate repeats | F3 | M | AC4, AC5 |
+| B-012 | UI: Home, Practice, Summary | F3, F7 | L | AC11, AC12 |
+| B-013 | UI: History + Export screens | F5, F6 | M | — |
+| B-014 | Diagnostic mode | F3, G1 | S | 5 items/skill, results stored with `mode: "diagnostic"` |
+| B-015 | PWA manifest + service worker, offline | F7, NF2 | S | AC10 |
+| B-016 | Hosting + deploy from `main` (ADR-0003) | F7 | S | URL works on iPhone, installable |
+| B-017 | Release v0.1.0: CHANGELOG, tag, demo notes | P8 | S | AC14 |
+
+## v0.2 — Adaptive core
+| ID | Item | Serves |
+|---|---|---|
+| B-020 | Learner model (EWMA accuracy/speed, Leitner retention) derived from log | F8, P1 |
+| B-021 | Skill states + unlocking by prerequisites | F8, P5 |
+| B-022 | Next-item policy (weak / review / new mix) | F9 |
+| B-023 | Benchmark mode with fixed blueprints and fresh seeds | F10, P9 |
+| B-024 | Error classifiers for D1 (carry, borrow, off-by-10, transposition, wrong op) | F11 |
+| B-025 | Simulated-learner test harness | F9 |
+| B-026 | Export reminder every 7 days | R2 |
+
+## v0.3+ (candidates, refined before each cycle)
+- B-030 Strategy cards + hints for D1 (F12)
+- B-031 Fraction/decimal/percent generators and answer formats (F13)
+- B-032 External practice log for official GMAT questions (F16)
+- B-033 Remaining D1 skills (A.ADD.3, A.MUL.3, A.DIV.2, A.EST.1, A.POW.1, A.ORD.1)
+- B-034 Trend charts on History screen (F5)
+
+## Icebox (needs evidence + ADR)
+Device sync · LLM explanations · Elo/BKT/FSRS · CAS · native iOS app · gamification.
