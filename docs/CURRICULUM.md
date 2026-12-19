@@ -3,69 +3,78 @@
 Status: **Draft v0.1**. The curriculum is a directed acyclic graph of skills. The source of truth
 will be `src/curriculum/skills.ts`; this document explains the structure and intent.
 
-Time budget: ~150 h over 26 weeks. Rough allocation by GMAT weight and assumption A2:
+Time budget: ~150 h over 26 weeks. Rough allocation by GMAT weight and assumption A2. Given the learner's
+baseline (PRD §4), foundations are front-loaded; shares are rebalanced after the diagnostic and mock #1:
 
-| Domain | Share of study time | Releases |
-|---|---|---|
-| D1 Arithmetic fluency & number sense | 15% | v0.1–v0.3 |
-| D2 Fractions, decimals, percents, ratios | 15% | v0.3 |
-| D3 Number properties | 15% | v0.4 |
-| D4 Algebra | 20% | v0.5 |
-| D5 Word problems | 20% | v0.5–v0.6 |
-| D6 Statistics, counting, probability | 10% | v0.6 |
-| D7 Data Insights quant (if Q3 = yes) | 5% + mocks | v0.7 |
+| Domain                                   | Share of study time     | Releases  |
+| ---------------------------------------- | ----------------------- | --------- |
+| D1 Arithmetic fluency & number sense     | 15% (≈30% in weeks 1–4) | v0.1–v0.3 |
+| D2 Fractions, decimals, percents, ratios | 15% (≈30% in weeks 3–8) | v0.3      |
+| D3 Number properties                     | 15%                     | v0.4      |
+| D4 Algebra                               | 20%                     | v0.5      |
+| D5 Word problems                         | 20%                     | v0.5–v0.6 |
+| D6 Statistics, counting, probability     | 10%                     | v0.6      |
+| D7 Data Insights quant (if Q3 = yes)     | 5% + mocks              | v0.7      |
 
 ## D1 — Arithmetic fluency & number sense (MVP covers the first 7)
 
-| ID | Skill | Prerequisites | Target median | Mastery |
-|---|---|---|---|---|
-| A.ADD.1 | Add 2-digit + 1-digit | — | 2.5 s | 95% / 30 |
-| A.ADD.2 | Add 2-digit + 2-digit | A.ADD.1 | 4 s | 95% / 30 |
-| A.SUB.1 | Subtract within 100 (2-digit − 1/2-digit) | A.ADD.1 | 4 s | 95% / 30 |
-| A.MUL.1 | Multiplication facts 2–12 | — | 2.5 s | 97% / 50 |
-| A.DIV.1 | Division facts (inverse of A.MUL.1) | A.MUL.1 | 3 s | 97% / 40 |
-| A.MUL.2 | 2-digit × 1-digit | A.MUL.1, A.ADD.2 | 6 s | 95% / 30 |
-| A.SQR.1 | Squares 1–25 | A.MUL.1 | 3 s | 95% / 30 |
-| A.ADD.3 | Add/subtract 3-digit numbers | A.ADD.2, A.SUB.1 | 8 s | 95% / 30 |
-| A.MUL.3 | 2-digit × 2-digit | A.MUL.2 | 15 s | 90% / 30 |
-| A.DIV.2 | Long division / divide by 1-digit with remainder | A.DIV.1 | 10 s | 95% / 30 |
-| A.EST.1 | Estimation & order of magnitude | A.MUL.2 | 8 s | within 10% |
-| A.POW.1 | Powers of 2, 3, 5; cubes 1–10 | A.SQR.1 | 3 s | 95% / 30 |
-| A.ORD.1 | Order of operations, negatives | A.ADD.3 | 8 s | 95% / 30 |
+| ID      | Skill                                            | Prerequisites    | Target median | Mastery    |
+| ------- | ------------------------------------------------ | ---------------- | ------------- | ---------- |
+| A.ADD.1 | Add 2-digit + 1-digit                            | —                | 2.5 s         | 95% / 30   |
+| A.ADD.2 | Add 2-digit + 2-digit                            | A.ADD.1          | 4 s           | 95% / 30   |
+| A.SUB.1 | Subtract within 100 (2-digit − 1/2-digit)        | A.ADD.1          | 4 s           | 95% / 30   |
+| A.MUL.1 | Multiplication facts 2–12                        | —                | 2.5 s         | 97% / 50   |
+| A.DIV.1 | Division facts (inverse of A.MUL.1)              | A.MUL.1          | 3 s           | 97% / 40   |
+| A.MUL.2 | 2-digit × 1-digit                                | A.MUL.1, A.ADD.2 | 6 s           | 95% / 30   |
+| A.SQR.1 | Squares 1–25                                     | A.MUL.1          | 3 s           | 95% / 30   |
+| A.ADD.3 | Add/subtract 3-digit numbers                     | A.ADD.2, A.SUB.1 | 8 s           | 95% / 30   |
+| A.MUL.3 | 2-digit × 2-digit                                | A.MUL.2          | 15 s          | 90% / 30   |
+| A.DIV.2 | Long division / divide by 1-digit with remainder | A.DIV.1          | 10 s          | 95% / 30   |
+| A.EST.1 | Estimation & order of magnitude                  | A.MUL.2          | 8 s           | within 10% |
+| A.POW.1 | Powers of 2, 3, 5; cubes 1–10                    | A.SQR.1          | 3 s           | 95% / 30   |
+| A.ORD.1 | Order of operations, negatives                   | A.ADD.3          | 8 s           | 95% / 30   |
 
 Strategies (v0.3): make-ten, compensation (e.g. 47+38 = 50+35), left-to-right addition, ×5 = ×10÷2,
 ×25 = ×100÷4, ×11 pattern, difference of squares (47×53 = 50²−3²), near-squares.
 
 ## D2 — Fractions, decimals, percents, ratios
+
 Equivalent fractions & simplification · fraction ops · fraction↔decimal↔percent benchmarks
 (1/8 = 12.5% …) · percent change and successive percents · ratios and proportions · mixed numbers.
 
 ## D3 — Number properties
+
 Divisibility rules · primes & prime factorization · GCD/LCM · remainders · odd/even ·
 positive/negative · exponents & roots · units digits · consecutive integers.
 
 ## D4 — Algebra
+
 Linear equations · systems of 2 equations · inequalities & absolute value · quadratics
 (factoring, special products) · functions & notation · exponential expressions · sequences.
 
 ## D5 — Word problems
+
 Rates/speed · work · mixtures · interest · profit/cost · overlapping sets · age/value problems ·
 translating text to equations. Strategies: picking numbers, back-solving from answers, ratio tables,
 unit analysis.
 
 ## D6 — Statistics, counting, probability
+
 Mean/median/mode/range · weighted average · standard deviation (conceptual) · permutations &
 combinations · basic probability (and/or, complements).
 
 ## D7 — Data Insights (quant parts)
+
 Data Sufficiency logic · table analysis · graphics interpretation · two-part analysis. Scope per Q3.
 
 ## Beyond GMAT (after v1.0)
+
 Pre-calculus → single-variable calculus → linear algebra → probability & statistics →
 discrete math / proofs. Will require a symbolic engine (CAS) decision (ADR).
 
 ## Mastery and review rules
-- A skill is **mastered** when, over the last *N* attempts (column "Mastery"), accuracy ≥ threshold
+
+- A skill is **mastered** when, over the last _N_ attempts (column "Mastery"), accuracy ≥ threshold
   **and** median response time ≤ target, measured on fresh items.
 - Mastered skills enter spaced review; a failed review drops the skill back to `practicing`.
 - Prerequisites must be at least `practicing` before a skill unlocks.

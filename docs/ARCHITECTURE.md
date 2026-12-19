@@ -1,6 +1,6 @@
 # Mathew — Architecture
 
-Status: **Draft v0.1 — awaiting PM approval**. Decisions are recorded in [`docs/adr/`](adr/).
+Status: **v0.2 — approved 2026-12-19**. Decisions are recorded in [`docs/adr/`](adr/).
 
 ## 1. Overview
 
@@ -29,18 +29,22 @@ the first releases (P10).
 
 ## 2. Modules and dependency rules
 
-| Module | Folder | Responsibility | May depend on |
-|---|---|---|---|
-| Math engine | `src/math` | Exact numbers (`Rational`), seeded PRNG, item generators, answer parsing, deterministic checking | nothing |
-| Knowledge map | `src/curriculum` | Skill definitions, prerequisites (DAG), target times, mastery thresholds — mostly data | nothing |
-| Pedagogy engine | `src/pedagogy` | Strategies, hints, worked examples, deterministic error classifiers, remediation mapping | math, curriculum |
-| Adaptive engine | `src/adaptive` | Learner model per skill, next-item policy, spaced-review scheduling | curriculum (types only) |
-| Analytics | `src/analytics` | Pure aggregations over the attempt log | curriculum (types only) |
-| Storage | `src/storage` | Append-only attempt log, schema versions/migrations, export/import | nothing (domain types only) |
-| Session service | `src/app` | Orchestrates a session; the only place that wires engines together | all of the above |
-| UI | `src/ui` | Screens and components | app, analytics |
+Implemented in v0.1: math, curriculum, analytics, storage, app (session service), ui. Pedagogy and
+adaptive arrive in v0.2/v0.3. Boundaries are enforced by ESLint and by `src/architecture.test.ts`.
+
+| Module          | Folder           | Responsibility                                                                                   | May depend on               |
+| --------------- | ---------------- | ------------------------------------------------------------------------------------------------ | --------------------------- |
+| Math engine     | `src/math`       | Exact numbers (`Rational`), seeded PRNG, item generators, answer parsing, deterministic checking | nothing                     |
+| Knowledge map   | `src/curriculum` | Skill definitions, prerequisites (DAG), target times, mastery thresholds — mostly data           | nothing                     |
+| Pedagogy engine | `src/pedagogy`   | Strategies, hints, worked examples, deterministic error classifiers, remediation mapping         | math, curriculum            |
+| Adaptive engine | `src/adaptive`   | Learner model per skill, next-item policy, spaced-review scheduling                              | curriculum (types only)     |
+| Analytics       | `src/analytics`  | Pure aggregations over the attempt log                                                           | curriculum (types only)     |
+| Storage         | `src/storage`    | Append-only attempt log, schema versions/migrations, export/import                               | nothing (domain types only) |
+| Session service | `src/app`        | Orchestrates a session; the only place that wires engines together                               | all of the above            |
+| UI              | `src/ui`         | Screens and components                                                                           | app, analytics              |
 
 Rules (enforced by an ESLint `no-restricted-imports` config and a CI test):
+
 - Engines never import UI, storage, or each other except as listed.
 - Engines are **pure and deterministic**: same input + same seed ⇒ same output. No `Date.now()` or
   `Math.random()` inside engines; time and randomness are injected.
@@ -53,12 +57,17 @@ Rules (enforced by an ESLint `no-restricted-imports` config and a CI test):
 - `Generator` interface:
   ```ts
   interface Generator<P> {
-    id: string;            // "add.2d2d"
-    version: number;       // bump on any behavioural change
+    id: string; // "add.2d2d"
+    version: number; // bump on any behavioural change
     skillId: SkillId;
-    generate(params: P, rng: Rng): Item;   // prompt + exact answer + metadata
+    generate(params: P, rng: Rng): Item; // prompt + exact answer + metadata
   }
-  interface Item { prompt: string; answer: Answer; difficulty: number; features: Record<string, number|boolean>; }
+  interface Item {
+    prompt: string;
+    answer: Answer;
+    difficulty: number;
+    features: Record<string, number | boolean>;
+  }
   ```
 - `parseAnswer(input, expectedKind)` → `Rational | ParseError` (MVP: integers; later decimals,
   fractions, mixed numbers, multiple choice).
@@ -67,16 +76,20 @@ Rules (enforced by an ESLint `no-restricted-imports` config and a CI test):
 ## 4. Knowledge map
 
 Skills are data (`src/curriculum/skills.ts`) validated at test time:
+
 ```ts
 interface Skill {
-  id: SkillId; name: string; domain: Domain;
+  id: SkillId;
+  name: string;
+  domain: Domain;
   prerequisites: SkillId[];
-  generators: string[];               // generator ids that produce items for this skill
-  targetMedianMs: number;             // fluency target time
+  generators: string[]; // generator ids that produce items for this skill
+  targetMedianMs: number; // fluency target time
   mastery: { accuracy: number; minAttempts: number };
-  strategies?: StrategyId[];          // from v0.3
+  strategies?: StrategyId[]; // from v0.3
 }
 ```
+
 Tests assert: graph is acyclic, all references resolve, every skill has ≥ 1 generator.
 
 ## 5. Adaptive engine
@@ -109,19 +122,33 @@ Event-sourced: the **attempt log is the single source of truth**; everything els
 ```ts
 interface AttemptEvent {
   schemaVersion: 1;
-  id: string;                 // uuid
+  id: string; // uuid
   sessionId: string;
-  ts: string;                 // ISO-8601
-  mode: "practice" | "benchmark" | "review" | "diagnostic";
+  ts: string; // ISO-8601
+  mode: 'practice' | 'benchmark' | 'review' | 'diagnostic';
   skillId: string;
-  generatorId: string; generatorVersion: number; seed: number; params: unknown;
-  prompt: string; correctAnswer: string; userAnswer: string;
-  correct: boolean; responseMs: number;
-  hintsUsed: number; errorTags: string[];
-  device: "desktop" | "mobile";
+  generatorId: string;
+  generatorVersion: number;
+  seed: number;
+  params: unknown;
+  prompt: string;
+  correctAnswer: string;
+  userAnswer: string;
+  correct: boolean;
+  responseMs: number;
+  hintsUsed: number;
+  errorTags: string[];
+  device: 'desktop' | 'mobile';
   appVersion: string;
 }
-interface SessionEvent { schemaVersion: 1; id: string; startedAt: string; endedAt?: string; mode: string; plannedMinutes?: number; }
+interface SessionEvent {
+  schemaVersion: 1;
+  id: string;
+  startedAt: string;
+  endedAt?: string;
+  mode: string;
+  plannedMinutes?: number;
+}
 ```
 
 - Backend: IndexedDB via the small `idb` wrapper. Writes happen per attempt (NF3).
@@ -131,23 +158,38 @@ interface SessionEvent { schemaVersion: 1; id: string; startedAt: string; endedA
 ## 8. UI
 
 - Preact + Vite; no global state library. Mobile-first layout, numeric keypad (`inputmode="numeric"`),
-  Enter/Space to submit on desktop.
+  Enter to submit on desktop.
+- **Hebrew, RTL**: `<html lang="he" dir="rtl">`. Math expressions and numeric inputs are wrapped in
+  `dir="ltr"` so `47 − 18 =` and negative numbers render correctly. UI strings live in one module
+  (`src/ui/strings.ts`); no i18n framework until a second language is needed.
 - PWA: manifest + service worker (via `vite-plugin-pwa`) for install and offline.
 
 ## 9. Tooling
 
-| Concern | Choice |
-|---|---|
-| Language | TypeScript (strict) |
-| Build | Vite |
-| Unit/property tests | Vitest + fast-check |
-| E2E | Playwright (Chromium desktop + WebKit iPhone emulation) |
-| Lint/format | ESLint + Prettier |
-| CI | GitHub Actions: lint, typecheck, unit, e2e, build |
-| Hosting | Static host with private-repo support (ADR-0003) |
-| Versioning | SemVer, `CHANGELOG.md`, git tags `vX.Y.Z` |
+| Concern             | Choice                                                  |
+| ------------------- | ------------------------------------------------------- |
+| Language            | TypeScript (strict)                                     |
+| Build               | Vite                                                    |
+| Unit/property tests | Vitest + fast-check                                     |
+| E2E                 | Playwright (Chromium desktop + WebKit iPhone emulation) |
+| Lint/format         | ESLint + Prettier                                       |
+| CI                  | GitHub Actions: lint, typecheck, unit, e2e, build       |
+| Hosting             | Static host with private-repo support (ADR-0003)        |
+| Versioning          | SemVer, `CHANGELOG.md`, git tags `vX.Y.Z`               |
 
-## 10. Explicitly deferred
+## 10. Security & privacy guardian
+
+A cross-cutting function (not an engine) that protects the learner's privacy. Full details in
+[SECURITY.md](SECURITY.md).
+
+| Layer                  | What                                                                                                                                                                          | When                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Automated guard        | `src/security.test.ts` (no network APIs, external URLs, dynamic code, raw HTML; strict CSP; pinned runtime deps), `e2e/privacy.spec.ts` (zero third-party requests), gitleaks | Every commit, blocks CI         |
+| Security-officer agent | `.claude/agents/security-officer.md` reviews each PR diff against the checklist, returns PASS/FAIL                                                                            | Before every PR is marked ready |
+| Platform               | GitHub secret scanning + push protection, least-privilege Actions                                                                                                             | Always on                       |
+| Escalation             | Findings that need a judgement call are raised to the PM in plain Hebrew with options, consequences and a recommendation; risky steps wait for the decision                   | As soon as found                |
+
+## 11. Explicitly deferred
 
 Backend/sync, accounts, LLM features, symbolic algebra (CAS), ML-based models, native iOS app.
 Each needs an ADR with evidence before it is added.
