@@ -28,6 +28,11 @@ Principle: correctness of math and data is non-negotiable; UI is tested for the 
 | `storage`                     | AC6, AC7; idempotent import; migrations from every previous schema version                                                                                                |
 | `ui`                          | AC5, AC10, AC11, AC12 via Playwright; component tests only for non-trivial input handling                                                                                 |
 
+## Known tool limits
+
+- Offline (service worker) E2E runs on Chromium only: Playwright does not support service-worker
+  networking on WebKit. Offline on a real iPhone is checked manually for AC10.
+
 ## Rules
 
 - A bug fix starts with a failing test.

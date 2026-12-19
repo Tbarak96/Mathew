@@ -17,7 +17,10 @@ test('AC11: no horizontal scroll and tap targets ≥ 44px on phone width', async
   expect(await noHScroll()).toBe(true);
 });
 
-test('AC10: works offline after first load', async ({ page, context }) => {
+test('AC10: works offline after first load', async ({ page, context, browserName }) => {
+  // Playwright supports service-worker networking only in Chromium; on WebKit an offline reload
+  // fails inside the test driver. Real-iPhone offline is part of the manual AC10 check.
+  test.skip(browserName !== 'chromium', 'service-worker offline emulation is Chromium-only in Playwright');
   await page.goto('/');
   await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
