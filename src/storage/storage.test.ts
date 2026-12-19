@@ -66,6 +66,32 @@ describe('export file validation', () => {
   });
 });
 
+describe('import validation (field level)', () => {
+  const file = (a: object) =>
+    JSON.stringify({ format: 'mathew-history', schemaVersion: 1, sessions: [], attempts: [a] });
+  it.each([
+    ['mode', { mode: 'hacked' }],
+    ['device', { device: 'tv' }],
+    ['responseMs NaN', { responseMs: 'x' }],
+    ['responseMs negative', { responseMs: -1 }],
+    ['seed', { seed: null }],
+    ['errorTags element', { errorTags: [1] }],
+    ['hintsUsed', { hintsUsed: '0' }],
+    ['appVersion', { appVersion: 3 }],
+  ])('rejects bad %s', (_, over) => {
+    expect(parseExportJson(file({ ...attempt(), ...over })).ok).toBe(false);
+  });
+  it('accepts a valid attempt', () => {
+    expect(parseExportJson(file(attempt())).ok).toBe(true);
+  });
+  it('rejects a session with a bad mode or non-string skill ids', () => {
+    const f = (s: object) =>
+      JSON.stringify({ format: 'mathew-history', schemaVersion: 1, attempts: [], sessions: [s] });
+    expect(parseExportJson(f({ ...session(), mode: 'x' })).ok).toBe(false);
+    expect(parseExportJson(f({ ...session(), skillIds: [1] })).ok).toBe(false);
+  });
+});
+
 describe('CSV (AC8)', () => {
   it('has BOM, header and one row per attempt, escaped', () => {
     const csv = toCsv([
@@ -79,5 +105,12 @@ describe('CSV (AC8)', () => {
     expect(lines[1]).toContain(',0,'); // first by time, incorrect
     expect(lines[2]).toContain('"a,""b"""');
     expect(lines[1]!.split(',')).toHaveLength(CSV_COLUMNS.length);
+  });
+
+  it('neutralizes spreadsheet formulas but keeps negative numbers', () => {
+    const csv = toCsv([attempt({ prompt: '=HYPERLINK("x")', userAnswer: '-7', correctAnswer: '@SUM(1)' })]);
+    expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
+    expect(csv).toContain(',-7,');
+    expect(csv).toContain("'@SUM(1)");
   });
 });

@@ -1,7 +1,7 @@
 # Mathew — Roadmap
 
 Status: **Draft v0.1**. Each release is a short cycle: spec → build → test → demo → feedback → release.
-Dates assume a start on week 1 = first week of January 2027 and are adjusted after each release.
+Weeks are counted from the start of training and adjusted after each release.
 Learning does **not** wait for the system: official GMAT materials are used from week 1.
 
 | Release      | Weeks      | Theme                                | Key outcomes                                                                                                               | Exit gate                                                        |
@@ -16,9 +16,9 @@ Learning does **not** wait for the system: official GMAT materials are used from
 | **v1.0**     | 22–26      | Exam readiness                       | Final review plan from data, weak-spot sprints, polishing                                                                  | **Mock #4**; target score                                        |
 | v1.x+        | after GMAT | Academic track                       | Pre-calculus → calculus → linear algebra → probability; CAS decision (ADR)                                                 | —                                                                |
 
-## Exam plan (decided 2026-12-19)
+## Exam plan
 
-- **Real exam #1** around weeks 10–12 (~March 2027) as a reference point; retakes during 2027 to improve.
+- **Real exam #1** after roughly 10–12 weeks of study, as a reference point; retakes later to improve.
 - Recommendation: book it, but sit it only if an official practice exam ~2 weeks before shows clear
   progress over the week-1 baseline (attempts are limited: 5 per 12 months, 8 lifetime).
 - Topics not yet covered by Mathew by exam #1 (algebra, word problems, stats) are studied from the

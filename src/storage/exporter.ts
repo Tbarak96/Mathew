@@ -54,23 +54,34 @@ function isObject(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
 }
 
+const MODES = ['practice', 'diagnostic'];
+const DEVICES = ['desktop', 'mobile'];
+const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isStringArray = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((x) => typeof x === 'string');
+
 function isAttempt(x: unknown): x is AttemptEvent {
   return (
     isObject(x) &&
     x.schemaVersion === SCHEMA_VERSION &&
+    MODES.includes(x.mode as string) &&
+    DEVICES.includes(x.device as string) &&
+    typeof x.appVersion === 'string' &&
+    isFiniteNumber(x.hintsUsed) &&
+    isStringArray(x.errorTags) &&
+    isFiniteNumber(x.responseMs) &&
+    x.responseMs >= 0 &&
+    isFiniteNumber(x.seed) &&
+    isFiniteNumber(x.generatorVersion) &&
     typeof x.id === 'string' &&
     typeof x.sessionId === 'string' &&
     typeof x.ts === 'string' &&
     typeof x.skillId === 'string' &&
     typeof x.generatorId === 'string' &&
-    typeof x.generatorVersion === 'number' &&
-    typeof x.seed === 'number' &&
     typeof x.prompt === 'string' &&
     typeof x.correctAnswer === 'string' &&
     typeof x.userAnswer === 'string' &&
-    typeof x.correct === 'boolean' &&
-    typeof x.responseMs === 'number' &&
-    Array.isArray(x.errorTags)
+    typeof x.correct === 'boolean'
   );
 }
 
@@ -80,7 +91,10 @@ function isSession(x: unknown): x is SessionEvent {
     x.schemaVersion === SCHEMA_VERSION &&
     typeof x.id === 'string' &&
     typeof x.startedAt === 'string' &&
-    Array.isArray(x.skillIds)
+    MODES.includes(x.mode as string) &&
+    DEVICES.includes(x.device as string) &&
+    typeof x.appVersion === 'string' &&
+    isStringArray(x.skillIds)
   );
 }
 
@@ -103,7 +117,9 @@ export const CSV_COLUMNS = [
 ] as const;
 
 function csvCell(v: string | number | boolean): string {
-  const s = String(v);
+  let s = String(v);
+  // Neutralize spreadsheet formulas (CSV injection) in text cells, e.g. from an imported file.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^-\d+$/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

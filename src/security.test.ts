@@ -17,7 +17,15 @@ function files(dir: string): string[] {
   });
 }
 
-const sources = files(root).map((f) => [f.slice(root.length + 1), readFileSync(f, 'utf8')] as const);
+const extra = [
+  '../index.html',
+  '../vite.config.ts',
+  ...readdirSync(join(root, '../public')).map((f) => `../public/${f}`),
+];
+const sources = [
+  ...files(root).map((f) => [f.slice(root.length + 1), readFileSync(f, 'utf8')] as const),
+  ...extra.map((f) => [f, readFileSync(join(root, f), 'utf8')] as const),
+];
 
 const FORBIDDEN: [string, RegExp][] = [
   ['network: fetch', /\bfetch\s*\(/],

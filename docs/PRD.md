@@ -47,8 +47,8 @@ and proves progress on problems the learner has never seen.
 
 ## 4. User
 
-Single user: the PM. Adult learner returning to math after a long break, starting from roughly
-intermediate high-school level, with strong motivation toward analytical fields. Product-minded;
+Single user: the PM. Adult learner returning to math after a long break, starting from the
+foundations, with strong motivation toward analytical fields. Product-minded;
 studies mainly on a PC, sometimes on an iPhone (assumption A3).
 
 Implications: foundations (D1–D2) need more time early than for a typical GMAT taker; confidence and
@@ -120,16 +120,16 @@ Measured on **unseen** items only (P9). Exact thresholds are tuned after the bas
 
 ## 9. Discovery: answers and open questions
 
-| #   | Question                      | Answer / working assumption                                                                                                                           |
-| --- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Baseline                      | **Answered** (summarized in §4). No GMAT practice exam yet → take the free official exam in week 1, plus the in-app diagnostic                        |
-| Q2  | Target Quant score, exam date | **Answered**: as high as possible → operational target Q80+, stretch Q85. First real exam ~weeks 10–12 (March 2027) as reference, retakes during 2027 |
-| Q3  | Data Insights in scope?       | **Answered**: The learner sits the full exam. Mathew covers Quant + the quant side of Data Insights (from v0.7); Verbal is studied outside Mathew     |
-| Q4  | Official materials            | **Answered**: registered for the Official Guide                                                                                                       |
-| Q5  | Split of the 6 hours          | **Answered**: flexible, desktop first → design desktop-first, mobile must still work                                                                  |
-| Q6  | Sync in MVP?                  | **Answered**: not needed; start on desktop, export/import between devices                                                                             |
-| Q7  | Language                      | **Answered**: Hebrew UI with full RTL support; English terms where needed; professional docs and code in English                                      |
-| Q8  | LLM for explanations later?   | **Answered**: OK in principle; options and trade-offs to be explained to the PM (non-developer) in plain language before any decision                 |
+| #   | Question                      | Answer / working assumption                                                                                                                       |
+| --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Baseline                      | **Answered** (summarized in §4). No GMAT practice exam yet → take the free official exam in week 1, plus the in-app diagnostic                    |
+| Q2  | Target Quant score, exam date | **Answered**: as high as possible → operational target Q80+, stretch Q85. First real exam after ~10–12 weeks as reference, retakes later          |
+| Q3  | Data Insights in scope?       | **Answered**: The learner sits the full exam. Mathew covers Quant + the quant side of Data Insights (from v0.7); Verbal is studied outside Mathew |
+| Q4  | Official materials            | **Answered**: registered for the Official Guide                                                                                                   |
+| Q5  | Split of the 6 hours          | **Answered**: flexible, desktop first → design desktop-first, mobile must still work                                                              |
+| Q6  | Sync in MVP?                  | **Answered**: not needed; start on desktop, export/import between devices                                                                         |
+| Q7  | Language                      | **Answered**: Hebrew UI with full RTL support; English terms where needed; professional docs and code in English                                  |
+| Q8  | LLM for explanations later?   | **Answered**: OK in principle; options and trade-offs to be explained to the PM (non-developer) in plain language before any decision             |
 
 ## 10. Constraints
 
