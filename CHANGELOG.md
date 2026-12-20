@@ -5,6 +5,17 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.3.3] — Interface polish
+
+### Changed
+
+- Calmer, more professional look with subtle micro-interactions: screens settle in, buttons respond to
+  hover and press, cards have a soft lift, the selected choice is highlighted.
+- Practice: thin progress bar, the answer field turns green on a correct answer and gives a short shake
+  on a wrong one, feedback pops in.
+- Syllabus: animated disclosure arrows that point in the reading direction.
+- All motion is switched off when the system "reduce motion" setting is on.
+
 ## [0.3.2] — Learning screens and frustration control
 
 ### Added

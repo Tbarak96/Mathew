@@ -132,6 +132,14 @@ export function Practice({
           {t.practice.quit}
         </button>
       </div>
+      {total !== null && (
+        <progress
+          class="session-progress"
+          max={total}
+          value={session.completedItems}
+          aria-label={t.practice.progress(Math.min(position, total), total)}
+        />
+      )}
       {test && <TestBanner />}
       {diagnostic && <p class="hint">{t.practice.diagnosticNote}</p>}
       <form
@@ -146,7 +154,9 @@ export function Practice({
         </div>
         <input
           ref={inputRef}
-          class="answer"
+          class={`answer${feedback === 'correct' ? ' is-correct' : ''}${
+            feedback === 'wrong' ? (failed % 2 ? ' is-wrong-a' : ' is-wrong-b') : ''
+          }`}
           dir="ltr"
           type="text"
           inputMode="numeric"
@@ -163,7 +173,11 @@ export function Practice({
         <div class="feedback" role="status" data-testid="feedback">
           {feedback === 'invalid' && <span class="warn">{t.practice.invalid}</span>}
           {feedback === 'correct' && <span class="ok">{t.practice.correct}</span>}
-          {feedback === 'wrong' && <span class="bad">{t.practice.tryAgain}</span>}
+          {feedback === 'wrong' && (
+            <span class="bad" key={failed}>
+              {t.practice.tryAgain}
+            </span>
+          )}
         </div>
         {failed > 0 && !diagnostic && (
           <div class="muted small center" data-testid="failed-tries">
