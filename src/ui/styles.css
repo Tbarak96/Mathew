@@ -423,3 +423,250 @@ details.topic > summary h4 {
 .lesson-example {
   overflow-wrap: anywhere;
 }
+
+/* ── Polish: calm, professional micro-interactions (v0.3.3) ───────────────────────────── */
+:root {
+  --primary-hover: #183f63;
+  --primary-tint: #eaf1f8;
+  --ok-tint: #eaf6ee;
+  --bad-tint: #fdf0ef;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-md: 0 1px 2px rgb(16 24 40 / 0.04), 0 6px 20px rgb(16 24 40 / 0.06);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum';
+}
+h1 {
+  letter-spacing: -0.02em;
+}
+
+/* Screens settle in gently. */
+.screen > * {
+  animation: enter 240ms var(--ease) both;
+}
+.screen > *:nth-child(2) {
+  animation-delay: 30ms;
+}
+.screen > *:nth-child(3) {
+  animation-delay: 60ms;
+}
+.screen > *:nth-child(n + 4) {
+  animation-delay: 90ms;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Buttons: hover tint, press feedback. */
+button,
+.button {
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
+    transform 120ms var(--ease);
+  box-shadow: var(--shadow-sm);
+}
+button.link {
+  box-shadow: none;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  .button:hover {
+    border-color: #b7c2cf;
+    background-color: #fafbfc;
+  }
+  button.primary:not(:disabled):hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+  button.link:hover {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+button:not(:disabled):active,
+.button:active {
+  transform: scale(0.98);
+}
+button:disabled {
+  cursor: default;
+}
+
+/* Cards and tiles get a soft lift. */
+.card,
+.kpi,
+fieldset,
+table {
+  box-shadow: var(--shadow-md);
+}
+.kpi {
+  transition: transform 150ms var(--ease);
+}
+
+/* Choices: the selected option is clearly marked. */
+.option,
+.chip {
+  border-radius: 10px;
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease);
+  cursor: pointer;
+}
+.option {
+  padding-inline: 8px;
+  margin-inline: -8px;
+}
+.option:has(input:checked) {
+  background: var(--primary-tint);
+}
+.chip:has(input:checked) {
+  background: var(--primary-tint);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+input[type='radio'] {
+  accent-color: var(--primary);
+}
+
+/* Practice: live state on the answer field and feedback. */
+.session-progress {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border: none;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+  margin-top: -8px;
+}
+.session-progress::-webkit-progress-bar {
+  background: var(--border);
+}
+.session-progress::-webkit-progress-value {
+  background: var(--primary);
+  transition: inline-size 300ms var(--ease);
+}
+.session-progress::-moz-progress-bar {
+  background: var(--primary);
+}
+.answer {
+  transition:
+    border-color 150ms var(--ease),
+    background-color 150ms var(--ease),
+    box-shadow 150ms var(--ease);
+}
+.answer:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-tint);
+}
+.answer.is-correct {
+  border-color: var(--ok);
+  background: var(--ok-tint);
+  box-shadow: 0 0 0 4px var(--ok-tint);
+}
+.answer.is-wrong-a {
+  border-color: var(--bad);
+  animation: shake-a 320ms var(--ease);
+}
+.answer.is-wrong-b {
+  border-color: var(--bad);
+  animation: shake-b 320ms var(--ease);
+}
+@keyframes shake-a {
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+@keyframes shake-b {
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+.feedback > span {
+  display: inline-block;
+  animation: pop 220ms var(--ease);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* Syllabus: animated disclosure chevron instead of the default marker. */
+details > summary {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  border-radius: 8px;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary::before {
+  content: '';
+  flex: none;
+  inline-size: 7px;
+  block-size: 7px;
+  /* Physical borders on purpose: the corner is rotated to point the reading direction. */
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-2px) rotate(-45deg);
+  transition: transform 180ms var(--ease);
+}
+[dir='rtl'] details > summary::before {
+  transform: translateY(-2px) rotate(135deg);
+}
+details[open] > summary::before,
+[dir='rtl'] details[open] > summary::before {
+  transform: translateY(-3px) rotate(45deg);
+}
+details[open] > summary ~ * {
+  animation: enter 200ms var(--ease) both;
+}
+.skill-row {
+  transition: background-color 150ms var(--ease);
+}
+@media (hover: hover) {
+  .skill-row:not(.planned):hover {
+    background: #fafbfc;
+  }
+  tbody tr:hover td {
+    background: #fafbfc;
+  }
+  .back-fab:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Respect the system "reduce motion" setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
