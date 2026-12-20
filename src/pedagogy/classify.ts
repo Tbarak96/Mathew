@@ -1,4 +1,5 @@
-import type { Item } from '../math/item';
+import { parseFor, type Item } from '../math/item';
+import { rat, type Rational } from '../math/rational';
 
 /**
  * Deterministic error classifiers (B-024). Given an item and a wrong integer answer, return the
@@ -14,6 +15,16 @@ export type ErrorTag =
   | 'wrong_operation' // a different operation was applied
   | 'transposition' // correct digits in the wrong order
   | 'slip' // off by 1–2: a small slip
+  // D2 and inequalities (v0.4.0)
+  | 'decimal_place' // percent/decimal off by ×10 or ×100
+  | 'wrong_base' // percent change measured against the new value instead of the original
+  | 'absolute_change' // gave the difference instead of the percentage
+  | 'additive_percent' // successive percentages simply added
+  | 'add_across' // a/b + c/d answered as (a+c)/(b+d)
+  | 'part_vs_whole' // ratio: gave the other part, or mixed part and whole
+  | 'no_flip' // inequality: did not flip the sign when dividing by a negative (or flipped needlessly)
+  | 'sign_error' // sign slip on the boundary value
+  | 'strictness' // < vs ≤
   | 'other';
 
 const digits = (n: number): number[] => String(Math.abs(n)).split('').map(Number);
@@ -96,4 +107,87 @@ export function classifyError(item: Item, answer: number): ErrorTag[] {
   if (sameDigitsDifferentOrder(correct, answer)) tags.push('transposition');
   if (Math.abs(answer - correct) <= 2 && !tags.includes('fact_neighbor')) tags.push('slip');
   return tags.length ? [...new Set(tags)] : ['other'];
+}
+
+const eq = (a: Rational, b: Rational) => a.num === b.num && a.den === b.den;
+const times = (a: Rational, k: Rational) => rat(a.num * k.num, a.den * k.den);
+const isScaledBy10s = (answer: Rational, correct: Rational) =>
+  [rat(10), rat(100), rat(1, 10), rat(1, 100)].some((k) => eq(answer, times(correct, k)));
+
+/** Parses a boundary choice such as "x ≤ −3". */
+function parseBound(s: string): { op: string; r: number } | null {
+  const m = /^x ([<>\u2264\u2265]) (\u2212?\d+)$/.exec(s);
+  return m ? { op: m[1]!, r: Number(m[2]!.replace('\u2212', '-')) } : null;
+}
+
+/**
+ * Classifies any wrong answer, in the item's own format (number, fraction, decimal or a choice).
+ * Arithmetic (D1) items go through `classifyError`; D2 and inequality items have their own patterns.
+ */
+export function classifyAnswer(item: Item, answer: Rational): ErrorTag[] {
+  if (eq(answer, item.answer)) return [];
+  const f = item.features;
+  const tags: ErrorTag[] = [];
+  switch (item.generatorId) {
+    case 'pct.of': {
+      if (isScaledBy10s(answer, item.answer)) tags.push('decimal_place');
+      break;
+    }
+    case 'pct.change': {
+      const from = num(f, 'from');
+      const to = num(f, 'to');
+      const diff = Math.abs(to - from);
+      if (eq(answer, rat(diff * 100, to))) tags.push('wrong_base');
+      if (eq(answer, rat(diff))) tags.push('absolute_change');
+      if (isScaledBy10s(answer, item.answer)) tags.push('decimal_place');
+      break;
+    }
+    case 'pct.successive': {
+      if (Number(answer.num) === num(f, 'additiveIndex')) tags.push('additive_percent');
+      break;
+    }
+    case 'frac.percent': {
+      if (isScaledBy10s(answer, item.answer)) tags.push('decimal_place');
+      break;
+    }
+    case 'frac.add': {
+      const m = /^(\d+)\/(\d+) ([+\u2212]) (\d+)\/(\d+)$/.exec(item.prompt);
+      if (m) {
+        const [a, b, c, d] = [m[1], m[2], m[4], m[5]].map(Number) as [number, number, number, number];
+        const across = m[3] === '+' ? rat(a + c, b + d) : rat(Math.abs(a - c), Math.abs(b - d) || 1);
+        if (eq(answer, across)) tags.push('add_across');
+        if (m[3] === '+' ? eq(answer, rat(a * d - c * b, b * d)) : eq(answer, rat(a * d + c * b, b * d)))
+          tags.push('wrong_operation');
+      }
+      break;
+    }
+    case 'ratio.parts': {
+      const a = num(f, 'a');
+      const k = num(f, 'k');
+      const total = num(f, 'total');
+      // the other part, the whole, one "unit" of the ratio, or the ratio number itself
+      if ([a * k, total, k, num(f, 'b')].some((x) => eq(answer, rat(x)))) tags.push('part_vs_whole');
+      break;
+    }
+    case 'ineq.linear': {
+      const chosen = parseBound(item.choices?.[Number(answer.num)] ?? '');
+      const right = parseBound(item.choices?.[Number(item.answer.num)] ?? '');
+      if (Number(answer.num) === num(f, 'noFlipIndex')) tags.push('no_flip');
+      else if (chosen && right) {
+        if (chosen.r === -right.r) tags.push('sign_error');
+        if (chosen.r === right.r) tags.push('strictness');
+      }
+      break;
+    }
+    default:
+      if (answer.den === 1n && item.answer.den === 1n && !item.choices)
+        return classifyError(item, Number(answer.num));
+  }
+  return tags.length ? [...new Set(tags)] : ['other'];
+}
+
+/** Classifies what the learner typed (as stored in the log). Unparseable input ⇒ no tags. */
+export function classifyTyped(item: Item, typed: string): ErrorTag[] {
+  const p = parseFor(item, typed);
+  return p.ok ? classifyAnswer(item, p.value) : [];
 }

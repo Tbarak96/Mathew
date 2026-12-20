@@ -3,6 +3,7 @@ import { PracticeSession, type Clock, type SessionDeps } from './session';
 import { createMemoryStore } from '../storage/store';
 import { summarizeSession } from '../analytics/stats';
 import { SKILLS } from '../curriculum/skills';
+import { formatAnswer } from '../math';
 
 class FakeClock implements Clock {
   t = Date.UTC(2027, 0, 1, 10);
@@ -136,7 +137,7 @@ describe('PracticeSession', () => {
       let item;
       while ((item = s.next())) {
         prompts.push(item.prompt);
-        await s.submit(String(item.answer.num));
+        await s.submit(formatAnswer(item, item.answer));
       }
       for (let i = 1; i < prompts.length; i++) expect(prompts[i]).not.toBe(prompts[i - 1]);
       expect(prompts.length - new Set(prompts).size).toBeLessThanOrEqual(2);

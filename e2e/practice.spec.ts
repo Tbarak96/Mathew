@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answer, answerCorrectly, solve, startPractice } from './helpers';
+import { answer, answerCorrectly, respond, solve, startPractice } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -62,7 +62,7 @@ test('skip appears after two wrong tries and never reveals the answer', async ({
 test('invalid input is rejected without counting', async ({ page }) => {
   await startPractice(page, /ריבועים/);
   await answer(page, 'abc');
-  await expect(page.getByTestId('feedback')).toHaveText('יש להקליד מספר שלם');
+  await expect(page.getByTestId('feedback')).toContainText('יש להקליד מספר');
   await expect(page.getByTestId('progress')).toHaveText('תרגיל 1 מתוך 10');
 });
 
@@ -79,19 +79,20 @@ test('AC6: attempts survive a reload mid-session and appear in history', async (
   await expect(row).toContainText('100%');
 });
 
-test('diagnostic: 35 items without feedback', async ({ page }) => {
+test('diagnostic: 5 items per skill, all topics, without feedback', async ({ page }) => {
+  const n = 70; // 14 skills × 5
   await page.getByRole('button', { name: 'אבחון פתיחה' }).click();
   await expect(page.getByText('אבחון: אין משוב עד הסוף')).toBeVisible();
-  for (let i = 0; i < 35; i++) {
-    await expect(page.getByTestId('progress')).toHaveText(`תרגיל ${i + 1} מתוך 35`);
-    await answer(page, await solve(page));
-    if (i < 34) await expect(page.getByTestId('progress')).toHaveText(`תרגיל ${i + 2} מתוך 35`);
+  for (let i = 0; i < n; i++) {
+    await expect(page.getByTestId('progress')).toHaveText(`תרגיל ${i + 1} מתוך ${n}`);
+    await respond(page);
+    if (i < n - 1) await expect(page.getByTestId('progress')).toHaveText(`תרגיל ${i + 2} מתוך ${n}`);
   }
   await expect(page.getByTestId('summary-accuracy')).toHaveText('100%');
 });
 
 test('AC7: export JSON, then import into a fresh profile', async ({ page, browser }) => {
-  await startPractice(page, /חיסור/);
+  await startPractice(page, /חיסור עד 100/);
   for (let i = 0; i < 2; i++) await answerCorrectly(page);
   await page.getByRole('button', { name: 'סיום מוקדם' }).click();
   await page.getByRole('button', { name: 'למסך הבית' }).click();

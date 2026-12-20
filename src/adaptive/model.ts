@@ -104,8 +104,11 @@ export function gap(m: SkillMeasures | null): number {
  * Weights (summing to 1) for a smart session: mostly the skills being learned (further from the bar ⇒
  * more often), some newly opened next-level skills, and a little review of mastered ones.
  */
-export function smartMix(progress: Record<string, SkillProgress>): Record<string, number> {
-  const all = Object.values(progress);
+export function smartMix(
+  progress: Record<string, SkillProgress>,
+  include: (skillId: string) => boolean = () => true,
+): Record<string, number> {
+  const all = Object.values(progress).filter((p) => include(p.skillId));
   const focus = all.filter((p) => p.state === 'learning' || p.state === 'practicing');
   const next = all.filter((p) => p.state === 'unassessed');
   const review = all.filter((p) => p.state === 'mastered');

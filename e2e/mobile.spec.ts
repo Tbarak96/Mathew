@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answer, solve, startPractice } from './helpers';
+import { answer, respond, solve, startPractice } from './helpers';
 
 test('AC11: no horizontal scroll and tap targets ≥ 44px on phone width', async ({ page }, info) => {
   test.skip(!info.project.name.includes('mobile') && !info.project.name.includes('iphone'), 'phone only');
@@ -13,7 +13,9 @@ test('AC11: no horizontal scroll and tap targets ≥ 44px on phone width', async
     expect(box.height).toBeGreaterThanOrEqual(44);
   }
   await page.getByRole('button', { name: 'התחלה' }).click();
-  await answer(page, await solve(page));
+  await expect(page.getByTestId('item')).toBeVisible();
+  expect(await noHScroll()).toBe(true);
+  await respond(page);
   expect(await noHScroll()).toBe(true);
 });
 

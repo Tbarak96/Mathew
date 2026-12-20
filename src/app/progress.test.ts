@@ -12,9 +12,11 @@ const mul = (i: number, correct = true) =>
   });
 
 describe('progress service', () => {
-  it('fresh learner gets a smart session over the open root skills only', async () => {
+  it('fresh learner: warm-up draws from open arithmetic roots, smart practice from open study topics', async () => {
+    const warm = await smartConfig(createMemoryStore(), { durationMs: 300_000 }, 'warmup');
+    expect(warm.skillIds.sort()).toEqual(['A.ADD.1', 'A.MUL.1']);
     const c = await smartConfig(createMemoryStore(), { itemCount: 10 });
-    expect(c.skillIds.sort()).toEqual(['A.ADD.1', 'A.MUL.1']);
+    expect(c.skillIds.sort()).toEqual(['F.FRC.1', 'I.INEQ.1', 'P.PCT.1', 'R.RAT.1']);
     expect(c.itemCount).toBe(10);
     expect(c.mode).toBe('practice');
   });

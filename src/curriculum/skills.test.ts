@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SKILLS, getSkill, validateCurriculum, type Skill } from './skills';
-import { MVP_GENERATORS } from '../math';
+import { ALL_GENERATORS as MVP_GENERATORS } from '../math';
 
 const genIds = MVP_GENERATORS.map((g) => g.id);
 

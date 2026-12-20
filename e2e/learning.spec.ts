@@ -16,8 +16,9 @@ test('syllabus topics collapse and expand; back button stays reachable while scr
   await expect(row).toBeVisible();
   // Planned domains start closed. (Assert the state, not visibility: WebKit's visibility check reports
   // content of open <details> nested inside a closed one as visible.)
-  await expect(page.getByTestId('domain-D2')).not.toHaveAttribute('open', /.*/);
+  await expect(page.getByTestId('domain-D3')).not.toHaveAttribute('open', /.*/);
   await expect(page.getByTestId('domain-D1')).toHaveAttribute('open', /.*/);
+  await expect(page.getByTestId('domain-D2')).toHaveAttribute('open', /.*/);
 
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(page.getByRole('button', { name: 'חזרה' })).toBeInViewport();

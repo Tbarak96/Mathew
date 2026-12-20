@@ -670,3 +670,56 @@ details[open] > summary ~ * {
     transition: none !important;
   }
 }
+
+/* v0.4: word problems and multiple choice */
+.stem {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+.prompt.small-prompt {
+  font-size: clamp(1.4rem, 6vw, 1.9rem);
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 1.15rem;
+  text-align: start;
+  background: var(--card);
+  color: var(--fg);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--ease),
+    background-color 150ms var(--ease);
+}
+.choice:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+.choice:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.choice-letter {
+  flex: none;
+  width: 2em;
+  height: 2em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  color: var(--primary);
+  font-weight: 700;
+}

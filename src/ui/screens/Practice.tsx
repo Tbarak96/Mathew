@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PracticeSession } from '../../app/session';
-import type { Item } from '../../math';
+import { CHOICE_LETTERS, type Item } from '../../math';
 import { t } from '../strings';
 import { TestBanner } from './TestBanner';
 import { LessonCard } from './Lesson';
@@ -25,6 +25,8 @@ export function Practice({
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [failed, setFailed] = useState(0);
   const [busy, setBusy] = useState(false);
+  /** Multiple choice: letters already tried and wrong on this item (disabled, never revealed). */
+  const [ruledOut, setRuledOut] = useState<string[]>([]);
   const [, setTick] = useState(0);
   /** Frustration control: the skill to pause on, shown before the next item (B-043). */
   const [pause, setPause] = useState<string | null>(null);
@@ -53,6 +55,7 @@ export function Practice({
     setFeedback(null);
     setFailed(0);
     setValue('');
+    setRuledOut([]);
     const struggle = session.takeStruggle();
     if (struggle && !session.isFinished()) return setPause(struggle);
     setItem(session.next());
@@ -64,10 +67,10 @@ export function Practice({
     setItem(session.next());
   };
 
-  const submit = async () => {
+  const submit = async (input = value) => {
     if (busy || feedback === 'correct') return;
     setBusy(true);
-    const r = await session.submit(value);
+    const r = await session.submit(input);
     setBusy(false);
     if (r.kind === 'invalid') return setFeedback('invalid');
     if (diagnostic) return advance();
@@ -79,6 +82,7 @@ export function Practice({
       setFeedback('wrong');
       setFailed(r.tryIndex);
       setValue('');
+      if (item?.choices) setRuledOut((xs) => [...xs, input]);
     }
   };
 
@@ -144,32 +148,65 @@ export function Practice({
       {diagnostic && <p class="hint">{t.practice.diagnosticNote}</p>}
       <form
         class="card"
+        data-testid="item"
+        data-prompt={item.prompt}
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
       >
-        <div class="prompt math" dir="ltr" data-testid="prompt">
-          {item.prompt} =
-        </div>
-        <input
-          ref={inputRef}
-          class={`answer${feedback === 'correct' ? ' is-correct' : ''}${
-            feedback === 'wrong' ? (failed % 2 ? ' is-wrong-a' : ' is-wrong-b') : ''
-          }`}
-          dir="ltr"
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          enterKeyHint="go"
-          aria-label={t.practice.answerLabel}
-          value={value}
-          readOnly={feedback === 'correct'}
-          onInput={(e) => {
-            setValue((e.target as HTMLInputElement).value);
-            if (feedback === 'invalid' || feedback === 'wrong') setFeedback(null);
-          }}
-        />
+        {item.stem && (
+          <p class="stem" data-testid="stem">
+            {item.stem}
+          </p>
+        )}
+        {(!item.stem || item.choices) && (
+          <div class={`prompt math${item.stem ? ' small-prompt' : ''}`} dir="ltr" data-testid="prompt">
+            {item.prompt}
+            {item.stem ? '' : ' ='}
+          </div>
+        )}
+        {item.choices ? (
+          <div class="choices" role="group" aria-label={t.practice.answerLabel}>
+            {item.choices.map((c, i) => {
+              const letter = CHOICE_LETTERS[i]!;
+              return (
+                <button
+                  type="button"
+                  key={letter}
+                  class="choice"
+                  data-testid={`choice-${letter}`}
+                  disabled={busy || feedback === 'correct' || ruledOut.includes(letter)}
+                  onClick={() => void submit(letter)}
+                >
+                  <span class="choice-letter" dir="ltr">
+                    {letter}
+                  </span>
+                  <span dir="auto">{c}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <input
+            ref={inputRef}
+            class={`answer${feedback === 'correct' ? ' is-correct' : ''}${
+              feedback === 'wrong' ? (failed % 2 ? ' is-wrong-a' : ' is-wrong-b') : ''
+            }`}
+            dir="ltr"
+            type="text"
+            inputMode={item.skillId.startsWith('A.') ? 'numeric' : 'text'}
+            autoComplete="off"
+            enterKeyHint="go"
+            aria-label={t.practice.answerLabel}
+            value={value}
+            readOnly={feedback === 'correct'}
+            onInput={(e) => {
+              setValue((e.target as HTMLInputElement).value);
+              if (feedback === 'invalid' || feedback === 'wrong') setFeedback(null);
+            }}
+          />
+        )}
         <div class="feedback" role="status" data-testid="feedback">
           {feedback === 'invalid' && <span class="warn">{t.practice.invalid}</span>}
           {feedback === 'correct' && <span class="ok">{t.practice.correct}</span>}
@@ -184,9 +221,11 @@ export function Practice({
             {t.practice.failedTries(failed)}
           </div>
         )}
-        <button class="primary big" type="submit" disabled={busy || feedback === 'correct'}>
-          {t.practice.submit}
-        </button>
+        {!item.choices && (
+          <button class="primary big" type="submit" disabled={busy || feedback === 'correct'}>
+            {t.practice.submit}
+          </button>
+        )}
         {session.canSkip() && feedback !== 'correct' && (
           <button type="button" class="big" onClick={skip}>
             {t.practice.skip}

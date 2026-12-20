@@ -5,6 +5,28 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.4.0] — Percents, fractions, ratios and inequalities
+
+### Added
+
+- Seven new skills with lessons: percent of a number, percent change, successive percents, fraction ↔
+  percent, adding and subtracting fractions, ratio parts of a whole, and linear inequalities.
+- Answers can be decimals or fractions (`3/4`, `0.75`, `12.5`); a trailing `%` is ignored.
+- Five-option multiple choice (A–E). A wrong choice is greyed out; the right answer is never shown.
+- Word problems in Hebrew for percents and ratios.
+- Error diagnosis for the new topics (wrong base, adding percents, adding across fractions, part vs
+  whole, sign not flipped, strict vs non-strict) with a concrete tip for each.
+- Home: a 5-minute arithmetic warm-up.
+
+### Changed
+
+- Smart practice now covers exam topics; mental arithmetic moved to the warm-up.
+- Stored answers: non-integers are logged as decimals or fractions, multiple choice as a letter A–E
+  (integer answers are stored as before; no schema change).
+- The opening diagnostic covers all 14 skills (70 items).
+- Roadmap re-planned: D2 and inequalities now, then number properties with Data Sufficiency; word
+  problems and tables woven into each topic.
+
 ## [0.3.3] — Interface polish
 
 ### Changed
