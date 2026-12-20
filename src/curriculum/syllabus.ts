@@ -57,17 +57,32 @@ export const SYLLABUS: readonly Domain[] = [
   {
     id: 'D2',
     name: 'שברים, עשרוניים, אחוזים ויחסים',
-    release: 'v0.3',
+    release: 'v0.4',
     topics: [
-      { id: 'D2.FRAC', name: 'שברים', skillIds: [], planned: ['שברים שקולים וצמצום', 'פעולות בשברים'] },
-      { id: 'D2.PCT', name: 'עשרוניים ואחוזים', skillIds: [], planned: ['המרות', 'אחוזי שינוי'] },
-      { id: 'D2.RATIO', name: 'יחס ופרופורציה', skillIds: [], planned: ['יחסים', 'פרופורציה'] },
+      {
+        id: 'D2.PCT',
+        name: 'אחוזים',
+        skillIds: ['P.PCT.1', 'P.PCT.2', 'P.PCT.3'],
+        planned: ['בעיות מילוליות באחוזים', 'טבלאות וגרפים עם אחוזים'],
+      },
+      {
+        id: 'D2.FRAC',
+        name: 'שברים ועשרוניים',
+        skillIds: ['F.FRC.1', 'F.FRC.2'],
+        planned: ['כפל וחילוק שברים', 'השוואת שברים'],
+      },
+      {
+        id: 'D2.RATIO',
+        name: 'יחס ופרופורציה',
+        skillIds: ['R.RAT.1'],
+        planned: ['פרופורציה ושינוי קנה מידה'],
+      },
     ],
   },
   {
     id: 'D3',
     name: 'תכונות של מספרים',
-    release: 'v0.4',
+    release: 'v0.5',
     topics: [
       { id: 'D3.DIV', name: 'התחלקות וראשוניים', skillIds: [], planned: ['כללי התחלקות', 'פירוק לראשוניים'] },
       { id: 'D3.GCD', name: 'מחלק וכפולה משותפים', skillIds: [], planned: ['ממ"מ וכמ"מ'] },
@@ -78,7 +93,7 @@ export const SYLLABUS: readonly Domain[] = [
   {
     id: 'D4',
     name: 'אלגברה',
-    release: 'v0.5',
+    release: 'v0.6',
     topics: [
       {
         id: 'D4.LIN',
@@ -86,7 +101,12 @@ export const SYLLABUS: readonly Domain[] = [
         skillIds: [],
         planned: ['משוואה ליניארית', 'מערכת של שתי משוואות'],
       },
-      { id: 'D4.INEQ', name: 'אי-שוויונות וערך מוחלט', skillIds: [], planned: ['אי-שוויונות', 'ערך מוחלט'] },
+      {
+        id: 'D4.INEQ',
+        name: 'אי-שוויונות וערך מוחלט',
+        skillIds: ['I.INEQ.1'],
+        planned: ['אי-שוויון כפול', 'ערך מוחלט'],
+      },
       {
         id: 'D4.QUAD',
         name: 'משוואות ריבועיות',
@@ -99,7 +119,7 @@ export const SYLLABUS: readonly Domain[] = [
   {
     id: 'D5',
     name: 'בעיות מילוליות',
-    release: 'v0.5–v0.6',
+    release: 'משולב בכל נושא',
     topics: [
       { id: 'D5.RATE', name: 'קצב ועבודה', skillIds: [], planned: ['מהירות ודרך', 'הספק עבודה'] },
       {
@@ -115,7 +135,7 @@ export const SYLLABUS: readonly Domain[] = [
   {
     id: 'D6',
     name: 'סטטיסטיקה, קומבינטוריקה והסתברות',
-    release: 'v0.6',
+    release: 'v0.7',
     topics: [
       {
         id: 'D6.STAT',
@@ -130,7 +150,7 @@ export const SYLLABUS: readonly Domain[] = [
   {
     id: 'D7',
     name: 'Data Insights (החלק הכמותי)',
-    release: 'v0.7',
+    release: 'משולב בנושאים',
     topics: [
       { id: 'D7.DS', name: 'Data Sufficiency', skillIds: [], planned: ['לוגיקת מספיקות'] },
       { id: 'D7.DATA', name: 'טבלאות וגרפים', skillIds: [], planned: ['ניתוח טבלאות', 'קריאת גרפים'] },
@@ -138,6 +158,14 @@ export const SYLLABUS: readonly Domain[] = [
     ],
   },
 ];
+
+/** The domain a skill belongs to (e.g. 'D1'), or undefined if it is not in the syllabus. */
+export function domainOf(skillId: SkillId, syllabus: readonly Domain[] = SYLLABUS): string | undefined {
+  return syllabus.find((d) => d.topics.some((t) => t.skillIds.includes(skillId)))?.id;
+}
+
+/** Mental arithmetic: a short warm-up, not the focus of smart practice (PM decision, v0.4.0). */
+export const WARMUP_DOMAIN = 'D1';
 
 /** Returns a list of problems; empty means every skill sits in exactly one topic and ids are unique. */
 export function validateSyllabus(syllabus: readonly Domain[], skillIds: readonly SkillId[]): string[] {

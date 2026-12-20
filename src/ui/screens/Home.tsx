@@ -9,12 +9,22 @@ interface Props {
   onPractice: () => void;
   onTest: () => void;
   onDiagnostic: () => void;
+  onWarmup: () => void;
   onSyllabus: () => void;
   onHistory: () => void;
   onData: () => void;
 }
 
-export function Home({ store, onPractice, onTest, onDiagnostic, onSyllabus, onHistory, onData }: Props) {
+export function Home({
+  store,
+  onPractice,
+  onTest,
+  onDiagnostic,
+  onWarmup,
+  onSyllabus,
+  onHistory,
+  onData,
+}: Props) {
   const [count, setCount] = useState<number | null>(null);
   const [lastBackup, setLastBackup] = useState<string | null | undefined>(undefined);
   useEffect(() => {
@@ -42,6 +52,10 @@ export function Home({ store, onPractice, onTest, onDiagnostic, onSyllabus, onHi
         <button class="primary big" onClick={onPractice}>
           {t.home.practice}
         </button>
+        <button class="big" onClick={onWarmup}>
+          {t.home.warmup}
+        </button>
+        <p class="hint">{t.home.warmupHint}</p>
         <button class="big" onClick={onDiagnostic}>
           {t.home.diagnostic}
         </button>

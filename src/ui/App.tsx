@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { createMemoryStore, type HistoryStore } from '../storage/store';
 import type { SessionConfig } from '../app/session';
 import { PracticeSession } from '../app/session';
-import { smartConfig } from '../app/progress';
+import { smartConfig, WARMUP_MS, type Scope } from '../app/progress';
 import { SKILLS } from '../curriculum/skills';
 import { APP_VERSION, detectDevice, newId, randomSeed, systemClock } from './env';
 import { Home } from './screens/Home';
@@ -29,16 +29,16 @@ export function App({ store }: { store: HistoryStore }) {
   const [lastConfig, setLastConfig] = useState<{
     config: SessionConfig;
     test: boolean;
-    smart: boolean;
+    smart: Scope | null;
   } | null>(null);
 
   useEffect(() => window.scrollTo(0, 0), [screen.name]);
 
   /** A test session runs against a throw-away in-memory store: nothing is saved or evaluated. */
-  const start = async (base: SessionConfig, test = false, smart = false) => {
+  const start = async (base: SessionConfig, test = false, smart: Scope | null = null) => {
     setLastConfig({ config: base, test, smart });
     // Smart sessions read the real progress (read-only, also for test sessions) to pick skills.
-    const config = smart ? await smartConfig(store, base) : base;
+    const config = smart ? await smartConfig(store, base, smart) : base;
     const session = await PracticeSession.start(config, {
       store: test ? createMemoryStore() : store,
       clock: systemClock,
@@ -62,13 +62,20 @@ export function App({ store }: { store: HistoryStore }) {
           onDiagnostic={() =>
             start({ mode: 'diagnostic', skillIds: SKILLS.map((s) => s.id), itemsPerSkill: 5 })
           }
+          onWarmup={() => start({ mode: 'practice', skillIds: [], durationMs: WARMUP_MS }, false, 'warmup')}
           onSyllabus={() => setScreen({ name: 'syllabus' })}
           onHistory={() => setScreen({ name: 'history' })}
           onData={() => setScreen({ name: 'data' })}
         />
       );
     case 'setup':
-      return <Setup test={screen.test} onStart={(c, smart) => start(c, screen.test, smart)} onBack={home} />;
+      return (
+        <Setup
+          test={screen.test}
+          onStart={(c, smart) => start(c, screen.test, smart ? 'topics' : null)}
+          onBack={home}
+        />
+      );
     case 'practice':
       return (
         <Practice

@@ -2,10 +2,10 @@ import { getGenerator, makeItem } from '../math';
 import { getSkill } from '../curriculum/skills';
 import { groupItems, summarizeItems, verdict, type ItemResult } from '../analytics/stats';
 import type { AttemptEvent } from '../storage/events';
-import { classifyError, type ErrorTag } from './classify';
+import { classifyTyped, type ErrorTag } from './classify';
 
 /** Broad causes a learner can act on (B-027). */
-export type Cause = 'facts' | 'technique' | 'magnitude' | 'operation' | 'slips' | 'speed';
+export type Cause = 'facts' | 'technique' | 'concept' | 'magnitude' | 'operation' | 'slips' | 'speed';
 
 const CAUSE_OF: Record<ErrorTag, Cause | null> = {
   fact_neighbor: 'facts',
@@ -17,6 +17,15 @@ const CAUSE_OF: Record<ErrorTag, Cause | null> = {
   magnitude: 'magnitude',
   wrong_operation: 'operation',
   slip: 'slips',
+  decimal_place: 'magnitude',
+  wrong_base: 'concept',
+  absolute_change: 'concept',
+  additive_percent: 'concept',
+  add_across: 'concept',
+  part_vs_whole: 'concept',
+  no_flip: 'concept',
+  sign_error: 'slips',
+  strictness: 'slips',
   other: null,
 };
 
@@ -49,7 +58,7 @@ export function tagsForItem(result: ItemResult): ErrorTag[] {
   if (wrong.length === 0) return [];
   const item = itemFor(wrong[0]!);
   if (!item) return ['other'];
-  return [...new Set(wrong.flatMap((t) => classifyError(item, Number(t.userAnswer))))];
+  return [...new Set(wrong.flatMap((t) => classifyTyped(item, t.userAnswer)))];
 }
 
 /**

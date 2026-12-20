@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answer, answerCorrectly, solve, startPractice } from './helpers';
+import { answer, answerCorrectly, respond, solve, solveTopic, startPractice } from './helpers';
 
 /** Answers the remaining items of an n-item session correctly; the last one ends on the summary. */
 async function finish(page: import('@playwright/test').Page, n: number, check?: () => Promise<void>) {
@@ -24,8 +24,8 @@ test('syllabus shows topics, states and what unlocks each skill', async ({ page 
   await expect(page.getByTestId('skill-A.DIV.1')).toContainText(
     'ייפתח כשלוח הכפל עד 12: דיוק 80% ומעלה וקצב בתוך היעד',
   );
-  await expect(page.getByTestId('domain-D2')).toContainText('צפוי בגרסה v0.3');
-  await expect(page.getByTestId('domain-D2')).toContainText('בקרוב');
+  await expect(page.getByTestId('domain-D3')).toContainText('צפוי בגרסה v0.5');
+  await expect(page.getByTestId('domain-D3')).toContainText('בקרוב');
   await expect(page.getByRole('heading', { name: 'כפל וחילוק' })).toBeVisible();
 });
 
@@ -44,10 +44,60 @@ test('accuracy ≥ 80% and on-pace opens the next level, shown in the summary an
   await expect(page.getByTestId('skill-A.DIV.1')).toContainText('טרם נבדק');
 });
 
-test('smart practice for a new learner draws only from the open skills', async ({ page }) => {
+test('smart practice for a new learner draws only from the open exam topics', async ({ page }) => {
   await page.getByRole('button', { name: 'תרגול', exact: true }).click();
   await expect(page.getByLabel(/תרגול חכם/)).toBeChecked();
   await page.getByLabel('10 תרגילים').check();
   await page.getByRole('button', { name: 'התחלה' }).click();
-  await finish(page, 10, () => expect(page.getByTestId('prompt')).toHaveText(/^\d+ [+\u00d7] \d+/));
+  // Open roots: percent of a number, fraction ↔ percent, ratio parts, linear inequality.
+  const openRoots =
+    /^(\d+% of \d+|\d+\/\d+ = \?%|[\d.]+% = \?\/\?|\d+:\d+, \d+ \u2192 \?|.*x.* [<>\u2264\u2265] .*)$/;
+  for (let i = 0; i < 10; i++) {
+    await expect(page.getByTestId('item')).toHaveAttribute('data-prompt', openRoots);
+    await respond(page);
+    if (i < 9) {
+      await expect(page.getByTestId('feedback')).toHaveText('נכון!');
+      await expect(page.getByTestId('feedback')).toBeEmpty();
+    }
+  }
+  await expect(page.getByRole('heading', { name: 'סיכום' })).toBeVisible();
+  await expect(page.getByTestId('summary-accuracy')).toHaveText('100%');
+});
+
+test('arithmetic warm-up is a 5-minute session of mental math', async ({ page }) => {
+  await page.getByRole('button', { name: /חימום חשבון/ }).click();
+  await expect(page.getByTestId('progress')).toHaveText(/נותרו [45]:\d\d/);
+  for (let i = 0; i < 3; i++) {
+    await expect(page.getByTestId('prompt')).toHaveText(/^\d+ [+\u00d7] \d+/);
+    await answerCorrectly(page);
+  }
+});
+
+test('multiple choice: a wrong choice is ruled out without revealing the answer', async ({ page }) => {
+  await startPractice(page, /אי-שוויון ליניארי/);
+  await expect(page.getByTestId('stem')).toHaveText('פתור את אי-השוויון:');
+  await expect(page.locator('.choice')).toHaveCount(5);
+  const prompt = (await page.getByTestId('item').getAttribute('data-prompt'))!;
+  const right = solveTopic(prompt);
+  if (!('choice' in right)) throw new Error('expected a choice item');
+  const wrong = page
+    .locator('.choice')
+    .filter({ hasNot: page.getByText(right.choice, { exact: true }) })
+    .first();
+  await wrong.click();
+  await expect(page.getByTestId('feedback')).toHaveText('לא נכון, נסה שוב');
+  await expect(wrong).toBeDisabled();
+  await expect(page.getByTestId('failed-tries')).toHaveText('ניסיון אחד שגוי');
+  await respond(page);
+  await expect(page.getByTestId('feedback')).toHaveText('נכון!');
+});
+
+test('typed fractions are accepted for percent and fraction items', async ({ page }) => {
+  await startPractice(page, /אחוז ממספר/);
+  await expect(page.getByTestId('stem')).toContainText('כמה זה');
+  await expect(page.getByRole('textbox', { name: 'תשובה' })).toHaveAttribute('inputmode', 'text');
+  await answer(page, '3,5');
+  await expect(page.getByTestId('feedback')).toContainText('שבר');
+  await respond(page);
+  await expect(page.getByTestId('feedback')).toHaveText('נכון!');
 });

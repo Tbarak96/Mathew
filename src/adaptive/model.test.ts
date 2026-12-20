@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { attempt } from '../test-fixtures';
 import { groupItems } from '../analytics/stats';
-import { SKILLS } from '../curriculum/skills';
+import { SKILLS as ALL_SKILLS } from '../curriculum/skills';
+
+/** These tests reason about the arithmetic (D1) graph only. */
+const SKILLS = ALL_SKILLS.filter((s) => s.id.startsWith('A.'));
 import {
+  learnerModel as learnerModelAll,
   MEASURE_WINDOW,
   MIX,
   gap,
-  learnerModel,
   measureItems,
   meetsUnlock,
   newlyUnlocked,
@@ -28,6 +31,7 @@ function items(skillId: string, count: number, opts: { wrong?: number; ms?: numb
     });
   });
 }
+const learnerModel_ = (log: Parameters<typeof learnerModelAll>[0]) => learnerModelAll(log, SKILLS);
 const measure = (...a: Parameters<typeof items>) => measureItems(groupItems(items(...a)), 2500);
 
 describe('measureItems', () => {
@@ -66,19 +70,19 @@ describe('measureItems', () => {
 
 describe('learnerModel', () => {
   it('fresh learner: roots unassessed, everything else locked', () => {
-    const m = learnerModel([]);
+    const m = learnerModel_([]);
     for (const s of SKILLS) expect(m[s.id]!.state).toBe(s.prerequisites.length ? 'locked' : 'unassessed');
     expect(m['A.MUL.2']!.blockedBy).toEqual(['A.MUL.1', 'A.ADD.2']);
   });
 
   it('opens the next level when the prerequisite is accurate and on pace', () => {
-    const inaccurate = learnerModel(items('A.MUL.1', 10, { wrong: 3 }));
+    const inaccurate = learnerModel_(items('A.MUL.1', 10, { wrong: 3 }));
     expect(inaccurate['A.MUL.1']!.state).toBe('learning');
     expect(inaccurate['A.DIV.1']!.state).toBe('locked');
-    const slow = learnerModel(items('A.MUL.1', 10, { ms: 4000 }));
+    const slow = learnerModel_(items('A.MUL.1', 10, { ms: 4000 }));
     expect(slow['A.MUL.1']!.state).toBe('learning');
     expect(slow['A.DIV.1']!.state).toBe('locked');
-    const ready = learnerModel(items('A.MUL.1', 10, { wrong: 2 }));
+    const ready = learnerModel_(items('A.MUL.1', 10, { wrong: 2 }));
     expect(ready['A.MUL.1']!.state).toBe('practicing');
     expect(ready['A.DIV.1']!.state).toBe('unassessed');
     expect(ready['A.MUL.2']!.state).toBe('locked'); // still needs A.ADD.2
@@ -86,13 +90,13 @@ describe('learnerModel', () => {
   });
 
   it("mastery needs the skill's own accuracy bar, pace and enough items", () => {
-    expect(learnerModel(items('A.MUL.1', 20))['A.MUL.1']!.state).toBe('practicing'); // too few
-    expect(learnerModel(items('A.MUL.1', 50))['A.MUL.1']!.state).toBe('mastered');
-    expect(learnerModel(items('A.MUL.1', 50, { ms: 3000 }))['A.MUL.1']!.state).toBe('learning');
+    expect(learnerModel_(items('A.MUL.1', 20))['A.MUL.1']!.state).toBe('practicing'); // too few
+    expect(learnerModel_(items('A.MUL.1', 50))['A.MUL.1']!.state).toBe('mastered');
+    expect(learnerModel_(items('A.MUL.1', 50, { ms: 3000 }))['A.MUL.1']!.state).toBe('learning');
   });
 
   it('a skill can be locked and still show measures (e.g. from the diagnostic)', () => {
-    const m = learnerModel(items('A.DIV.1', 5));
+    const m = learnerModel_(items('A.DIV.1', 5));
     expect(m['A.DIV.1']!.state).toBe('locked');
     expect(m['A.DIV.1']!.measures?.accuracy).toBe(1);
   });
@@ -102,7 +106,7 @@ describe('smartMix', () => {
   const sum = (w: Record<string, number>) => Object.values(w).reduce((a, b) => a + b, 0);
 
   it('fresh learner: only the open root skills', () => {
-    const w = smartMix(learnerModel([]));
+    const w = smartMix(learnerModel_([]));
     expect(Object.keys(w).sort()).toEqual(['A.ADD.1', 'A.MUL.1']);
     expect(sum(w)).toBeCloseTo(1);
   });
@@ -112,7 +116,7 @@ describe('smartMix', () => {
       ...items('A.MUL.1', 50), // mastered → review; opens DIV.1 and SQR.1 (next)
       ...items('A.ADD.1', 10, { wrong: 2 }), // practicing → focus; opens ADD.2 and SUB.1 (next)
     ];
-    const w = smartMix(learnerModel(log));
+    const w = smartMix(learnerModel_(log));
     expect(w['A.MUL.1']).toBeCloseTo(MIX.review);
     expect(w['A.ADD.1']).toBeCloseTo(MIX.focus);
     for (const id of ['A.DIV.1', 'A.SQR.1', 'A.ADD.2', 'A.SUB.1']) expect(w[id]).toBeCloseTo(MIX.next / 4);
@@ -121,7 +125,7 @@ describe('smartMix', () => {
   });
 
   it('skills further from the bar come up more often', () => {
-    const m = learnerModel([...items('A.ADD.1', 10, { wrong: 5 }), ...items('A.MUL.1', 10, { wrong: 1 })]);
+    const m = learnerModel_([...items('A.ADD.1', 10, { wrong: 5 }), ...items('A.MUL.1', 10, { wrong: 1 })]);
     const w = smartMix(m);
     expect(w['A.ADD.1']!).toBeGreaterThan(w['A.MUL.1']!);
   });

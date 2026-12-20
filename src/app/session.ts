@@ -1,15 +1,15 @@
 import {
   getGenerator,
   makeItem,
-  parseInteger,
+  parseFor,
+  formatAnswer,
   checkAnswer,
-  toString,
   createRng,
   type Item,
   type Rng,
 } from '../math';
 import { getSkill } from '../curriculum/skills';
-import { classifyError } from '../pedagogy/classify';
+import { classifyAnswer } from '../pedagogy/classify';
 import {
   SCHEMA_VERSION,
   type AttemptEvent,
@@ -189,7 +189,7 @@ export class PracticeSession {
   async submit(input: string): Promise<SubmitResult> {
     const item = this.current;
     if (!item) throw new Error('no item to answer');
-    const parsed = parseInteger(input);
+    const parsed = parseFor(item, input);
     if (!parsed.ok) return { kind: 'invalid', reason: parsed.error };
     const now = this.deps.clock.now();
     const correct = checkAnswer(item, parsed.value);
@@ -207,12 +207,12 @@ export class PracticeSession {
       generatorVersion: item.generatorVersion,
       seed: item.seed,
       prompt: item.prompt,
-      correctAnswer: toString(item.answer),
-      userAnswer: toString(parsed.value),
+      correctAnswer: formatAnswer(item, item.answer),
+      userAnswer: formatAnswer(item, parsed.value),
       correct,
       responseMs: Math.max(0, now - this.shownAtMs),
       hintsUsed: 0,
-      errorTags: correct ? [] : classifyError(item, Number(parsed.value.num)),
+      errorTags: correct ? [] : classifyAnswer(item, parsed.value),
       device: this.deps.device,
       appVersion: this.deps.appVersion,
     };

@@ -1,4 +1,5 @@
-import { equals, type Rational } from './rational';
+import { equals, toDisplay, type Rational } from './rational';
+import { CHOICE_LETTERS, parseChoice, parseNumber, type ParseResult } from './parse';
 import { createRng, type Rng } from './rng';
 
 export type SkillId = string;
@@ -11,7 +12,12 @@ export interface Item {
   skillId: SkillId;
   /** Display text, written left-to-right, e.g. "47 + 38". Uses × ÷ − symbols. */
   prompt: string;
+  /** The exact answer; for multiple choice, the index of the correct choice. */
   answer: Rational;
+  /** Optional question text in Hebrew (shown right-to-left above or instead of the prompt). */
+  stem?: string;
+  /** Multiple choice: exactly 5 options, shown as A–E. */
+  choices?: string[];
   /** Deterministic descriptors for analytics and (later) error classification. */
   features: Record<string, number | boolean>;
 }
@@ -33,6 +39,16 @@ export function makeItem(gen: Generator, seed: number): Item {
     skillId: gen.skillId,
     ...body,
   };
+}
+
+/** Parses what the learner typed, in the item's answer format. */
+export function parseFor(item: Pick<Item, 'choices'>, input: string): ParseResult {
+  return item.choices ? parseChoice(input, item.choices.length) : parseNumber(input);
+}
+
+/** How an answer is written in logs and on screen: a letter for choices, else a readable number. */
+export function formatAnswer(item: Pick<Item, 'choices'>, value: Rational): string {
+  return item.choices ? (CHOICE_LETTERS[Number(value.num)] ?? '?') : toDisplay(value);
 }
 
 /** Deterministic answer check. Exact equality, never fuzzy. */

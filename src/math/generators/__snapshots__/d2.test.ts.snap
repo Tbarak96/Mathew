@@ -1,0 +1,219 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`frac.add > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "1/6",
+      "choices": undefined,
+      "prompt": "1/2 − 1/3",
+      "stem": undefined,
+    },
+    {
+      "answer": "25/18",
+      "choices": undefined,
+      "prompt": "1/2 + 8/9",
+      "stem": undefined,
+    },
+    {
+      "answer": "7/9",
+      "choices": undefined,
+      "prompt": "1/3 + 4/9",
+      "stem": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`frac.percent > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "0.2",
+      "choices": undefined,
+      "prompt": "20% = ?/?",
+      "stem": "כתוב את 20% כשבר (למשל 3/4).",
+    },
+    {
+      "answer": "50",
+      "choices": undefined,
+      "prompt": "1/2 = ?%",
+      "stem": "כמה אחוזים הם 1/2?",
+    },
+    {
+      "answer": "75",
+      "choices": undefined,
+      "prompt": "3/4 = ?%",
+      "stem": "כמה אחוזים הם 3/4?",
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`ineq.linear > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "D",
+      "choices": [
+        "x < 3",
+        "x ≥ 3",
+        "x > −3",
+        "x > 3",
+        "x < −3",
+      ],
+      "prompt": "−3x − 3 < −12",
+      "stem": "פתור את אי-השוויון:",
+    },
+    {
+      "answer": "D",
+      "choices": [
+        "x < −4",
+        "x ≤ 4",
+        "x ≥ −4",
+        "x ≤ −4",
+        "x ≥ 4",
+      ],
+      "prompt": "2x + 9 ≤ 1",
+      "stem": "פתור את אי-השוויון:",
+    },
+    {
+      "answer": "B",
+      "choices": [
+        "x > 6",
+        "x > −6",
+        "x ≥ −6",
+        "x < −6",
+        "x < 6",
+      ],
+      "prompt": "3x − 2 > −20",
+      "stem": "פתור את אי-השוויון:",
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`pct.change > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "25",
+      "choices": undefined,
+      "prompt": "220 → 275 (%)",
+      "stem": "מחיר עלה מ-220 ל-275. בכמה אחוזים הוא עלה?",
+    },
+    {
+      "answer": "10",
+      "choices": undefined,
+      "prompt": "120 → 108 (%)",
+      "stem": "מחיר ירד מ-120 ל-108. בכמה אחוזים הוא ירד?",
+    },
+    {
+      "answer": "20",
+      "choices": undefined,
+      "prompt": "100 → 80 (%)",
+      "stem": "מחיר ירד מ-100 ל-80. בכמה אחוזים הוא ירד?",
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`pct.of > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "20",
+      "choices": undefined,
+      "prompt": "20% of 100",
+      "stem": "כמה זה 20% מ-100?",
+    },
+    {
+      "answer": "20",
+      "choices": undefined,
+      "prompt": "5% of 400",
+      "stem": "כמה זה 5% מ-400?",
+    },
+    {
+      "answer": "57",
+      "choices": undefined,
+      "prompt": "15% of 380",
+      "stem": "כמה זה 15% מ-380?",
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`pct.successive > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "D",
+      "choices": [
+        "עלייה של 3%",
+        "ירידה של 2%",
+        "ירידה של 8%",
+        "עלייה של 8%",
+        "עלייה של 10%",
+      ],
+      "prompt": "+20% then −10%",
+      "stem": "מחיר עלה ב-20% ואחר כך ירד ב-10%. מה השינוי הכולל לעומת המחיר המקורי?",
+    },
+    {
+      "answer": "B",
+      "choices": [
+        "עלייה של 60%",
+        "עלייה של 65%",
+        "עלייה של 5%",
+        "ירידה של 65%",
+        "עלייה של 70%",
+      ],
+      "prompt": "+10% then +50%",
+      "stem": "מחיר עלה ב-10% ואחר כך עלה ב-50%. מה השינוי הכולל לעומת המחיר המקורי?",
+    },
+    {
+      "answer": "B",
+      "choices": [
+        "עלייה של 5%",
+        "עלייה של 65%",
+        "עלייה של 70%",
+        "עלייה של 60%",
+        "ירידה של 65%",
+      ],
+      "prompt": "+10% then +50%",
+      "stem": "מחיר עלה ב-10% ואחר כך עלה ב-50%. מה השינוי הכולל לעומת המחיר המקורי?",
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`ratio.parts > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "12",
+      "choices": undefined,
+      "prompt": "5:4, 27 → ?",
+      "stem": "היחס בין ספרי עיון לספרי קריאה הוא 5:4. יש 27 בסך הכול. כמה ספרי קריאה יש?",
+    },
+    {
+      "answer": "45",
+      "choices": undefined,
+      "prompt": "1:9, 50 → ?",
+      "stem": "היחס בין ספרי עיון לספרי קריאה הוא 1:9. יש 50 בסך הכול. כמה ספרי קריאה יש?",
+    },
+    {
+      "answer": "36",
+      "choices": undefined,
+      "prompt": "2:9, 44 → ?",
+      "stem": "היחס בין תפוחים לתפוזים הוא 2:9. יש 44 בסך הכול. כמה תפוזים יש?",
+    },
+  ],
+  "version": 1,
+}
+`;

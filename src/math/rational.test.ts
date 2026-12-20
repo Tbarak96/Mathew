@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { add, div, equals, isInteger, mul, rat, sub, toString, type Rational } from './rational';
+import { add, div, equals, isInteger, mul, rat, sub, toDisplay, toString, type Rational } from './rational';
 
 const big = fc.bigInt({ min: -(10n ** 12n), max: 10n ** 12n });
 const nonZero = big.filter((x) => x !== 0n);
@@ -46,5 +46,16 @@ describe('rational', () => {
     expect(toString(rat(2, 4))).toBe('1/2');
     expect(isInteger(rat(4, 2))).toBe(true);
     expect(isInteger(rat(1, 2))).toBe(false);
+  });
+});
+
+describe('toDisplay', () => {
+  it('writes terminating decimals as decimals and the rest as fractions', () => {
+    expect(toDisplay(rat(25, 2))).toBe('12.5');
+    expect(toDisplay(rat(3, 8))).toBe('0.375');
+    expect(toDisplay(rat(-1, 8))).toBe('-0.125');
+    expect(toDisplay(rat(2, 3))).toBe('2/3');
+    expect(toDisplay(rat(7))).toBe('7');
+    expect(toDisplay(rat(1, 2 ** 10))).toBe('1/1024');
   });
 });

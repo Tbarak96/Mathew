@@ -34,7 +34,7 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 
 - B-042 Syllabus progress view: domains → topics → skills, states, accuracy + pace, planned topics (F21) — done 0.3.0
 - B-043 Frustration control (PM request): detect a struggle streak on one skill mid-session (e.g. 3 of the last 5 wrong), pause with a short explanation screen focused on building good long-term habits, then drop to an easier/prerequisite level or the skill's strategy; keep in-session success in a productive range (F9, P4) — done 0.3.2
-- B-044 D2 content: fractions, decimals, percents, ratios with fraction/decimal answers (F13) — todo, next after B-043
+- B-044 D2 content: percents, fractions, ratios with fraction/decimal answers and 5-option multiple choice (F13, F2) — done 0.4.0 (first 6 skills)
 - B-045 Syllabus: collapse/expand domains and topics (F21) — done 0.3.2
 - B-046 Floating back button that stays visible while scrolling, on long screens (P13) — done 0.3.2
 - B-047 Learning screen per topic: short explanation, technique and worked example; optional before practice, and suggested automatically on repeated errors (pairs with B-043) (F12, P4) — done 0.3.2
@@ -61,10 +61,23 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 ## v0.3+ (candidates, refined before each cycle)
 
 - B-030 Strategy cards + hints for D1 (F12)
-- B-031 Fraction/decimal/percent generators and answer formats (F13)
-- B-032 External practice log for official GMAT questions (F16)
+- B-031 Fraction/decimal/percent generators and answer formats (F13) — done 0.4.0
+- B-032 External practice log for official GMAT questions (F16) — see B-052
 - B-033 Remaining D1 skills (A.ADD.3, A.MUL.3, A.DIV.2, A.EST.1, A.POW.1, A.ORD.1)
 - B-034 Trend charts on History screen (F5)
+
+## v0.4–v0.5 — exam topics first (PM-approved re-plan)
+
+- B-050 Linear inequalities early, before other algebra (F14, F23) — done 0.4.0 (I.INEQ.1)
+- B-051 Arithmetic as a 5-minute warm-up; smart practice covers exam topics only (F20, F23) — done 0.4.0
+- B-052 Error log for official questions: source, question id, topic, time, correct, error type; no
+  question text; new store with schema migration (F16, transfer metric) — next
+- B-053 Timed sets: alert at 2:30 on an item, suggest guess-and-move at 3:00 (F15) — next
+- B-054 D3 number properties (divisibility, primes, GCD/LCM, remainders, odd/even, exponents) with Data
+  Sufficiency taught inside it (F14) — v0.5
+- B-055 Word-problem layer per topic (Hebrew stems over each skill's maths) and table/graph reading
+  inside percents (F14) — ongoing from v0.4
+- B-056 More D2: percent word problems, fraction × ÷ and comparison, proportion and scale (F13)
 
 ## Icebox (needs evidence + ADR)
 

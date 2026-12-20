@@ -40,3 +40,21 @@ export const div = (a: Rational, b: Rational): Rational => {
 export const equals = (a: Rational, b: Rational): boolean => a.num === b.num && a.den === b.den;
 export const isInteger = (a: Rational): boolean => a.den === 1n;
 export const toString = (a: Rational): string => (a.den === 1n ? `${a.num}` : `${a.num}/${a.den}`);
+
+/** Readable form: a terminating decimal when there is one (0.375, 12.5), otherwise a fraction (2/3). */
+export function toDisplay(a: Rational): string {
+  if (a.den === 1n) return `${a.num}`;
+  let d = a.den;
+  let places = 0;
+  while (d % 2n === 0n || d % 5n === 0n) {
+    d = d % 2n === 0n ? d / 2n : d / 5n;
+    places++;
+  }
+  if (d !== 1n || places > 6) return toString(a);
+  const scale = 10n ** BigInt(places);
+  const scaled = (a.num * scale) / a.den;
+  const neg = scaled < 0n;
+  const digits = (neg ? -scaled : scaled).toString().padStart(places + 1, '0');
+  const s = `${digits.slice(0, -places)}.${digits.slice(-places)}`.replace(/0+$/, '').replace(/\.$/, '');
+  return neg ? `-${s}` : s;
+}
