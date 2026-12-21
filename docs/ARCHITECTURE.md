@@ -231,7 +231,9 @@ type JournalEvent =
 - Preact + Vite; no global state library. Mobile-first layout, numeric keypad (`inputmode="numeric"`),
   Enter to submit on desktop.
 - **Hebrew, RTL**: `<html lang="he" dir="rtl">`. Math expressions and numeric inputs are wrapped in
-  `dir="ltr"` so `47 − 18 =` and negative numbers render correctly. UI strings live in one module
+  `dir="ltr"` so `47 − 18 =` and negative numbers render correctly. Math runs inside Hebrew prose
+  (stems, lessons, explanations) are found by `src/ui/mathText.ts` and rendered in `<bdi dir="ltr">`
+  by `MathText`, because the bidi algorithm otherwise reorders e.g. a ratio `5:8` to `8:5`. UI strings live in one module
   (`src/ui/strings.ts`); no i18n framework until a second language is needed.
 - PWA: manifest + service worker (via `vite-plugin-pwa`) for install and offline.
 - Visual design: one stylesheet (`src/ui/styles.css`), "notebook" look. Headings and problems use a

@@ -1,6 +1,7 @@
 import { RECURRING_MIN, type Diagnosis, type Evidence, type Finding } from '../../pedagogy/diagnose';
 import { getSkill } from '../../curriculum/skills';
 import { t } from '../strings';
+import { MathText } from './MathText';
 
 interface Props {
   diagnosis: Diagnosis;
@@ -18,7 +19,7 @@ function EvidenceLine({ e }: { e: Evidence }) {
         {e.prompt}
       </span>
       {' · '}
-      {explain ? explain(e.given, e.detail) : t.diagnosis.unclassifiedItem(e.given)}
+      <MathText text={explain ? explain(e.given, e.detail) : t.diagnosis.unclassifiedItem(e.given)} />
       {e.selfCorrected && <span class="muted"> ✓</span>}
     </li>
   );
@@ -72,7 +73,9 @@ export function DiagnosisPanel({ diagnosis, onPractice, onLesson }: Props) {
               <strong>{cause.title}</strong>
               <span class="muted small">{f.cause === 'speed' ? '' : d.items(f.count)}</span>
             </div>
-            <p class="small">{cause.why}</p>
+            <p class="small">
+              <MathText text={cause.why} />
+            </p>
             {f.evidence.length > 0 && (
               <>
                 <p class="small muted">{d.whatHappened}:</p>
@@ -96,9 +99,13 @@ export function DiagnosisPanel({ diagnosis, onPractice, onLesson }: Props) {
                 {d.recurring(f.recurring)}
               </p>
             )}
-            {tip && <p class="small tip">💡 {tip}</p>}
+            {tip && (
+              <p class="small tip">
+                💡 <MathText text={tip} />
+              </p>
+            )}
             <p class="small next-step" data-testid="next-step">
-              {nextStepText(f)}
+              <MathText text={nextStepText(f)} />
             </p>
             <div class="row wrap">
               {onLesson && f.nextStep === 'lesson' && f.lessonSkillId && (

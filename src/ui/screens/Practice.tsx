@@ -6,8 +6,9 @@ import { TestBanner } from './TestBanner';
 import { LessonCard } from './Lesson';
 import { getLesson } from '../../pedagogy/lessons';
 import { getSkill } from '../../curriculum/skills';
+import { MathText } from './MathText';
 
-type Feedback = null | 'correct' | 'wrong' | 'invalid';
+type Feedback = null | 'correct' | 'wrong' | 'invalid' | 'empty';
 
 const AUTO_ADVANCE_MS = 450;
 
@@ -90,7 +91,7 @@ export function Practice({
     setBusy(true);
     const r = await session.submit(input);
     setBusy(false);
-    if (r.kind === 'invalid') return setFeedback('invalid');
+    if (r.kind === 'invalid') return setFeedback(r.reason === 'empty' ? 'empty' : 'invalid');
     if (diagnostic) return advance();
     if (r.correct) {
       setFeedback('correct');
@@ -175,7 +176,7 @@ export function Practice({
       >
         {item.stem && (
           <p class="stem" data-testid="stem">
-            {item.stem}
+            <MathText text={item.stem} />
           </p>
         )}
         {item.table && (
@@ -245,12 +246,13 @@ export function Practice({
             readOnly={feedback === 'correct'}
             onInput={(e) => {
               setValue((e.target as HTMLInputElement).value);
-              if (feedback === 'invalid' || feedback === 'wrong') setFeedback(null);
+              if (feedback === 'invalid' || feedback === 'empty' || feedback === 'wrong') setFeedback(null);
             }}
           />
         )}
         <div class="feedback" role="status" data-testid="feedback">
           {feedback === 'invalid' && <span class="warn">{t.practice.invalid}</span>}
+          {feedback === 'empty' && <span class="warn">{t.practice.empty}</span>}
           {feedback === 'correct' && <span class="ok">{t.practice.correct}</span>}
           {feedback === 'wrong' && (
             <span class="bad" key={failed}>
