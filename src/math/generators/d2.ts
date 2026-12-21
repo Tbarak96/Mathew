@@ -8,10 +8,10 @@ import { MINUS } from './arithmetic';
  * numbers "GMAT-friendly": exact, no calculator needed. Word problems carry a Hebrew `stem`.
  */
 
-const pick = <T>(rng: Rng, xs: readonly T[]): T => xs[rng.int(0, xs.length - 1)]!;
+export const pick = <T>(rng: Rng, xs: readonly T[]): T => xs[rng.int(0, xs.length - 1)]!;
 
 /** Shuffle (Fisher–Yates) with the item's rng, so the order is reproducible. */
-function shuffle<T>(rng: Rng, xs: T[]): T[] {
+export function shuffle<T>(rng: Rng, xs: T[]): T[] {
   for (let i = xs.length - 1; i > 0; i--) {
     const j = rng.int(0, i);
     [xs[i], xs[j]] = [xs[j]!, xs[i]!];
@@ -20,7 +20,7 @@ function shuffle<T>(rng: Rng, xs: T[]): T[] {
 }
 
 /** Builds 5 distinct choices from the correct one and candidate distractors (first ones preferred). */
-function choicesFrom(
+export function choicesFrom(
   rng: Rng,
   correct: string,
   distractors: string[],

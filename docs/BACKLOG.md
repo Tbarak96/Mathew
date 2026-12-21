@@ -63,7 +63,7 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 - B-030 Strategy cards + hints for D1 (F12)
 - B-031 Fraction/decimal/percent generators and answer formats (F13) — done 0.4.0
 - B-032 External practice log for official GMAT questions (F16) — see B-052
-- B-033 Remaining D1 skills (A.ADD.3, A.MUL.3, A.DIV.2, A.EST.1, A.POW.1, A.ORD.1)
+- B-033 Remaining D1 skills (A.ADD.3, A.MUL.3, A.DIV.2, A.EST.1, A.POW.1, A.ORD.1) — done 0.4.6
 - B-034 Trend charts on History screen (F5)
 
 ## v0.4–v0.5 — exam topics first (PM-approved re-plan)
@@ -79,7 +79,8 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
   inside percents (F14) — ongoing from v0.4
 - B-057 Deeper, more precise diagnosis tailored to the session: per-item evidence, self-correction,
   recurrence across sessions, evidence-based next step (F11, P4; PM request) — done 0.4.1
-- B-056 More D2: percent word problems, fraction × ÷ and comparison, proportion and scale (F13)
+- B-056 More D2: percent word problems, fraction × ÷ and comparison, proportion and scale (F13) — done 0.4.6
+- B-058 Retention check and "needs refresh" state (G4, F8; PM request) — done 0.4.5
 - B-058 Visual refresh (PM request): more professional, inviting look while keeping a readable
   system font; home screen with one primary action and explained tiles (P13, F7) — done 0.4.3;
   replaced by the PM-chosen "notebook" direction with a self-hosted serif (ADR-0005) — done 0.4.4

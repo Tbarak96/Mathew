@@ -11,6 +11,24 @@ type Feedback = null | 'correct' | 'wrong' | 'invalid';
 
 const AUTO_ADVANCE_MS = 450;
 
+/**
+ * Skills whose answers are always whole, non-negative numbers get the phone's digit keypad. All
+ * others need "−", "." or "/" (decided per skill, so the keypad never hints at the answer's sign).
+ */
+const NUMERIC_KEYPAD = new Set([
+  'A.ADD.1',
+  'A.ADD.2',
+  'A.ADD.3',
+  'A.SUB.1',
+  'A.MUL.1',
+  'A.MUL.2',
+  'A.MUL.3',
+  'A.DIV.1',
+  'A.DIV.2',
+  'A.SQR.1',
+  'A.POW.1',
+]);
+
 export function Practice({
   session,
   test = false,
@@ -160,6 +178,30 @@ export function Practice({
             {item.stem}
           </p>
         )}
+        {item.table && (
+          <div class="table-wrap">
+            <table class="data-table" data-testid="item-table">
+              <thead>
+                <tr>
+                  {item.table.header.map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {item.table.rows.map((r) => (
+                  <tr key={r[0]}>
+                    {r.map((c, k) => (
+                      <td key={k} dir={k > 0 ? 'ltr' : undefined}>
+                        {c}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         {(!item.stem || item.choices) && (
           <div class={`prompt math${item.stem ? ' small-prompt' : ''}`} dir="ltr" data-testid="prompt">
             {item.prompt}
@@ -195,7 +237,7 @@ export function Practice({
             }`}
             dir="ltr"
             type="text"
-            inputMode={item.skillId.startsWith('A.') ? 'numeric' : 'text'}
+            inputMode={NUMERIC_KEYPAD.has(item.skillId) ? 'numeric' : 'text'}
             autoComplete="off"
             enterKeyHint="go"
             aria-label={t.practice.answerLabel}

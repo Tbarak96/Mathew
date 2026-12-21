@@ -2,8 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { createMemoryStore, type HistoryStore } from '../storage/store';
 import type { SessionConfig } from '../app/session';
 import { PracticeSession } from '../app/session';
-import { smartConfig, WARMUP_MS, type Scope } from '../app/progress';
-import { SKILLS } from '../curriculum/skills';
+import { diagnosticConfig, smartConfig, WARMUP_MS, type Scope } from '../app/progress';
 import { APP_VERSION, detectDevice, newId, randomSeed, systemClock } from './env';
 import { Home } from './screens/Home';
 import { Setup } from './screens/Setup';
@@ -59,9 +58,7 @@ export function App({ store }: { store: HistoryStore }) {
           store={store}
           onPractice={() => setScreen({ name: 'setup', test: false })}
           onTest={() => setScreen({ name: 'setup', test: true })}
-          onDiagnostic={() =>
-            start({ mode: 'diagnostic', skillIds: SKILLS.map((s) => s.id), itemsPerSkill: 5 })
-          }
+          onDiagnostic={() => void diagnosticConfig(store, systemClock.now()).then((c) => start(c))}
           onWarmup={() => start({ mode: 'practice', skillIds: [], durationMs: WARMUP_MS }, false, 'warmup')}
           onSyllabus={() => setScreen({ name: 'syllabus' })}
           onHistory={() => setScreen({ name: 'history' })}

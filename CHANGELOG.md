@@ -5,6 +5,26 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.4.6] — First two chapters complete
+
+### Added
+
+- Chapter 1 (arithmetic and number sense) is complete: 3-digit addition and subtraction, 2-digit × 2-digit,
+  remainders, powers of 2, 3 and 5 and cubes, estimation (closest choice), order of operations with
+  negatives.
+- Chapter 2 (fractions, percents, ratios) is complete: percent word problems (including the original
+  price before a discount), percents in a table, multiplying and dividing fractions, comparing
+  fractions, proportion, map scale and chained ratios.
+- Every new skill has a lesson and error diagnosis (e.g. quotient instead of remainder, left-to-right
+  instead of × first, dividing fractions without flipping, comparing fractions by their parts).
+
+### Changed
+
+- The opening diagnostic covers only open skills that are not mastered yet, so it stays short as the
+  syllabus grows.
+- Phone keypad: digits only where answers are always whole and positive; otherwise the full keyboard
+  (for −, . and /).
+
 ## [0.4.5] — Retention check and "needs refresh"
 
 ### Added
