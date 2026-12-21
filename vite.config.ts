@@ -49,7 +49,7 @@ export default defineConfig({
         start_url: '.',
         scope: '.',
         background_color: '#ffffff',
-        theme_color: '#1f4e79',
+        theme_color: '#2f4fc9',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
     }),

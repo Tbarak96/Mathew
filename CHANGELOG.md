@@ -5,6 +5,19 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.4.3] — Visual refresh
+
+### Changed
+
+- A more polished, inviting look: indigo-blue brand colour, soft gradient on the main action, roomier
+  cards with softer borders, and a new app icon.
+- Home screen: a brand header, one large "Practice" card, and tiles with an icon and a one-line
+  explanation for warm-up, diagnostic, syllabus and history. Data and test session sit below as quiet
+  buttons.
+- Easier reading: base text size up from 16 to 17 px with more line spacing. Still the system font
+  (no downloaded fonts), so Hebrew renders natively on iPhone and Windows.
+- Thicker session progress bar, stronger problem card, and clearer table headers.
+
 ## [0.4.2] — Fix: iPhone backup to Google Drive saved only the file name
 
 ### Fixed
