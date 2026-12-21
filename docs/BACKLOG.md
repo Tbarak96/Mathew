@@ -81,7 +81,8 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
   recurrence across sessions, evidence-based next step (F11, P4; PM request) — done 0.4.1
 - B-056 More D2: percent word problems, fraction × ÷ and comparison, proportion and scale (F13)
 - B-058 Visual refresh (PM request): more professional, inviting look while keeping a readable
-  system font; home screen with one primary action and explained tiles (P13, F7) — done 0.4.3
+  system font; home screen with one primary action and explained tiles (P13, F7) — done 0.4.3;
+  replaced by the PM-chosen "notebook" direction with a self-hosted serif (ADR-0005) — done 0.4.4
 
 ## Icebox (needs evidence + ADR)
 
