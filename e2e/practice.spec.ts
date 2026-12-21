@@ -139,6 +139,12 @@ test('diagnosis explains fact-recall errors and starts targeted practice', async
   const finding = page.getByTestId('finding-facts');
   await expect(finding).toContainText('שליפת עובדות');
   await expect(finding).toContainText('3 תרגילים');
+  // Precise and tailored: each miss is explained with its own numbers, plus what the session showed.
+  await expect(finding.getByTestId('evidence').getByRole('listitem')).toHaveCount(3);
+  await expect(finding.getByTestId('evidence')).toContainText('עובדה סמוכה');
+  await expect(finding.getByTestId('self-corrected')).toHaveText('תיקנת לבד 3 מתוך 3 בניסיון חוזר.');
+  await expect(finding.getByTestId('next-step')).toContainText('סבבים קצרים של 5 דקות');
+  await expect(page.getByTestId('headline')).toContainText('שליפת עובדות');
   await finding.getByRole('button', { name: 'תרגול ממוקד בזה' }).click();
   await expect(page.getByTestId('progress')).toHaveText('תרגיל 1 מתוך 10');
 });

@@ -129,6 +129,13 @@ Implemented in `src/adaptive/model.ts` (v0.3.0); `src/app/progress.ts` wires it 
   the first try, the session flags it once; the UI pauses with its lesson and offers to ease off, which
   moves that skill's share to its prerequisites (or to the other skills if it has none) for the rest of
   the session. Never in diagnostic mode.
+- **Diagnosis evidence** (`src/pedagogy/diagnose.ts`, `explain.ts`, v0.4.1): every wrong item is
+  explained with its own numbers (e.g. "63 is 7 × 9, the neighbouring fact"). A finding also records
+  how many of its items the learner fixed alone on retry and how often the same cause appeared in the
+  last 200 earlier items. The next step is chosen from that evidence: concept → lesson; facts → drill on
+  exactly those facts; mostly self-corrected and not recurring → slow down (haste, not knowledge);
+  recurring (≥ 3 earlier items) → lesson; accurate but slow → fluency rounds with median vs target.
+  Details never contain the correct answer or a gap size that gives it away (property-tested).
 
 - Strategy cards (markdown content + example) linked to skills.
 - **Error classifiers**: deterministic functions `(item, userAnswer) → ErrorTag[]`, e.g.

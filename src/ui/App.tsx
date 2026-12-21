@@ -97,6 +97,7 @@ export function App({ store }: { store: HistoryStore }) {
               : undefined
           }
           onPractice={(skillIds) => start({ mode: 'practice', skillIds, itemCount: 10 }, screen.test)}
+          onLesson={(skillId) => setScreen({ name: 'lesson', skillId })}
           onHome={home}
         />
       );

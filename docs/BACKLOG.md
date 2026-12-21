@@ -77,6 +77,8 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
   Sufficiency taught inside it (F14) — v0.5
 - B-055 Word-problem layer per topic (Hebrew stems over each skill's maths) and table/graph reading
   inside percents (F14) — ongoing from v0.4
+- B-057 Deeper, more precise diagnosis tailored to the session: per-item evidence, self-correction,
+  recurrence across sessions, evidence-based next step (F11, P4; PM request) — done 0.4.1
 - B-056 More D2: percent word problems, fraction × ÷ and comparison, proportion and scale (F13)
 
 ## Icebox (needs evidence + ADR)

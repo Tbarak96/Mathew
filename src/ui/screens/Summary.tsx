@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { PracticeSession } from '../../app/session';
 import { unlockedBy } from '../../app/progress';
 import type { HistoryStore } from '../../storage/store';
+import type { AttemptEvent } from '../../storage/events';
 import { summarizeSession, verdict } from '../../analytics/stats';
 import { getSkill } from '../../curriculum/skills';
 import { t } from '../strings';
@@ -16,12 +17,21 @@ interface Props {
   test?: boolean;
   onAgain?: () => void;
   onPractice?: (skillIds: string[]) => void;
+  onLesson?: (skillId: string) => void;
   onHome: () => void;
 }
 
-export function Summary({ session, store, test = false, onAgain, onPractice, onHome }: Props) {
+export function Summary({ session, store, test = false, onAgain, onPractice, onLesson, onHome }: Props) {
   const s = summarizeSession(session.attempts);
-  const diagnosis = diagnose(session.attempts);
+  // Earlier sessions tell a one-off from a pattern (read-only, also in test sessions).
+  const [history, setHistory] = useState<readonly AttemptEvent[]>([]);
+  useEffect(() => {
+    store
+      ?.loadAll()
+      .then((d) => setHistory(d.attempts))
+      .catch(() => setHistory([]));
+  }, [store]);
+  const diagnosis = useMemo(() => diagnose(session.attempts, history), [session, history]);
   const [unlocked, setUnlocked] = useState<string[]>([]);
   useEffect(() => {
     if (store && !test)
@@ -60,7 +70,7 @@ export function Summary({ session, store, test = false, onAgain, onPractice, onH
         </p>
       )}
 
-      {s.items > 0 && <DiagnosisPanel diagnosis={diagnosis} onPractice={onPractice} />}
+      {s.items > 0 && <DiagnosisPanel diagnosis={diagnosis} onPractice={onPractice} onLesson={onLesson} />}
 
       <div class="table-wrap">
         <table data-testid="summary-skills">
