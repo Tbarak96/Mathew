@@ -181,3 +181,9 @@ test('reset history asks for confirmation and clears everything', async ({ page 
   await page.getByRole('button', { name: 'חזרה' }).click();
   await expect(page.getByTestId('total-attempts')).toHaveText('0 תרגילים נשמרו עד עכשיו');
 });
+
+test('checking an empty answer asks for an answer, not a format', async ({ page }) => {
+  await startPractice(page, /ריבועים/);
+  await page.getByRole('button', { name: 'בדיקה' }).click();
+  await expect(page.getByTestId('feedback')).toHaveText('יש להקליד תשובה');
+});

@@ -5,6 +5,16 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.5.1] — Math inside Hebrew text keeps its order
+
+### Fixed
+
+- A ratio inside a Hebrew sentence was shown reversed by the browser's bidirectional text rules
+  (`5:8` appeared as `8:5`); chains like `a:b = 2:3`, map scales like `1:5000` and some expressions in
+  lessons and explanations were garbled the same way. Math runs inside Hebrew text (question stems,
+  lessons, diagnosis explanations, tips and next steps) are now isolated left-to-right.
+- Pressing "check" with an empty answer showed the number-format hint; it now says to type an answer.
+
 ## [0.5.0] — Error log, study hours and exam dashboard
 
 ### Added

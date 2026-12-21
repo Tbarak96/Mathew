@@ -120,3 +120,31 @@ test('the syllabus has no planned sub-topics left in the first two chapters', as
   await page.getByRole('button', { name: 'סילבוס והתקדמות' }).click();
   for (const d of ['domain-D1', 'domain-D2']) await expect(page.getByTestId(d)).not.toContainText('בקרוב');
 });
+
+test('ratios inside Hebrew text keep their order (5:8 never shows as 8:5)', async ({ page }) => {
+  await startPractice(page, /יחס: חלק מתוך שלם/);
+  const prompt = (await page.getByTestId('item').getAttribute('data-prompt'))!;
+  const ratio = prompt.match(/^(\d+:\d+),/)![1]!;
+  const bdi = page.getByTestId('stem').locator('bdi[dir="ltr"]');
+  await expect(bdi).toHaveText(ratio);
+  // Visually: the first number of the ratio sits to the left of the second.
+  const box = await bdi.boundingBox();
+  const [a, b] = ratio.split(':');
+  const xs = await bdi.evaluate(
+    (el, [x, y]) => {
+      const r = document.createRange();
+      const t = el.firstChild!;
+      const s = t.textContent!;
+      const pos = (needle: string, from: number) => {
+        const i = s.indexOf(needle, from);
+        r.setStart(t, i);
+        r.setEnd(t, i + needle.length);
+        return r.getBoundingClientRect().left;
+      };
+      return [pos(x!, 0), pos(y!, s.indexOf(':'))];
+    },
+    [a, b],
+  );
+  expect(box).not.toBeNull();
+  expect(xs[0]!).toBeLessThan(xs[1]!);
+});
