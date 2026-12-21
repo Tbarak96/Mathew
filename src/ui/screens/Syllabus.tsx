@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { HistoryStore } from '../../storage/store';
 import { loadProgress } from '../../app/progress';
+import { systemClock } from '../env';
 import { UNLOCK_ACCURACY, isAccurate, isOnPace, meetsUnlock, type SkillProgress } from '../../adaptive/model';
 import { SYLLABUS } from '../../curriculum/syllabus';
 import { getSkill } from '../../curriculum/skills';
@@ -41,6 +42,16 @@ function SkillRow({ p, onLesson }: { p: SkillProgress; onLesson: (id: string) =>
           {t.lesson.open}
         </button>
       </div>
+      {p.awaitingRetention && (
+        <p class="hint small" data-testid="awaiting-retention">
+          {t.syllabus.awaitingRetention}
+        </p>
+      )}
+      {p.state === 'needs_refresh' && (
+        <p class="hint small" data-testid="needs-refresh">
+          {t.syllabus.needsRefresh(p.refreshAfterDays)}
+        </p>
+      )}
       {p.state === 'locked' && (
         <p class="hint small">
           {t.syllabus.blockedBy(ACC, p.blockedBy.map((id) => getSkill(id).name).join(', '))}
@@ -61,18 +72,19 @@ export function Syllabus({
 }) {
   const [progress, setProgress] = useState<Record<string, SkillProgress> | null>(null);
   useEffect(() => {
-    loadProgress(store).then(setProgress);
+    loadProgress(store, systemClock.now()).then(setProgress);
   }, [store]);
 
   if (!progress) return <main class="screen" />;
   const all = Object.values(progress);
   const mastered = all.filter((p) => p.state === 'mastered').length;
+  const refresh = all.filter((p) => p.state === 'needs_refresh').length;
   const active = all.filter((p) => p.state === 'learning' || p.state === 'practicing').length;
 
   return (
     <main class="screen">
       <h2>{t.syllabus.title}</h2>
-      <p data-testid="syllabus-overall">{t.syllabus.overall(mastered, active, all.length)}</p>
+      <p data-testid="syllabus-overall">{t.syllabus.overall(mastered, active, all.length, refresh)}</p>
       <p class="hint small">{t.syllabus.explain(ACC)}</p>
       {SYLLABUS.map((d) => {
         const skills = d.topics.flatMap((tp) => tp.skillIds);

@@ -374,6 +374,11 @@ footer {
   color: var(--ok);
   border-color: currentColor;
 }
+.badge-needs_refresh {
+  color: var(--warn);
+  border-color: currentColor;
+  border-style: dashed;
+}
 .unlocked {
   border-inline-start: 4px solid var(--ok);
   padding: 8px 12px;

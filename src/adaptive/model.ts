@@ -11,7 +11,21 @@ export const UNLOCK_ACCURACY = 0.8;
 /** …and its median correct time is within the target (pace ratio ≤ this). */
 export const UNLOCK_PACE = 1;
 
-export type SkillState = 'locked' | 'unassessed' | 'learning' | 'practicing' | 'mastered';
+const DAY_MS = 24 * 60 * 60 * 1000;
+/**
+ * Retention check: "mastered" needs success again at least this long after the earliest item in the
+ * window (delayed retrieval; a same-day streak only shows short-term performance).
+ */
+export const RETENTION_GAP_MS = 2 * DAY_MS;
+/** The later check counts if first-try accuracy on that last day is at least the unlock bar. */
+export const RETENTION_ACCURACY = UNLOCK_ACCURACY;
+/**
+ * A mastered skill not practised for longer than its interval needs a refresh. Intervals expand
+ * with each refresh the learner has already passed (spaced repetition): 7 → 14 → 28 days.
+ */
+export const REFRESH_INTERVALS_DAYS = [7, 14, 28] as const;
+
+export type SkillState = 'locked' | 'unassessed' | 'learning' | 'practicing' | 'mastered' | 'needs_refresh';
 
 /** Two separate measures; never folded into one number (PM decision, ADR-0002 amendment). */
 export interface SkillMeasures {
@@ -34,6 +48,12 @@ export interface SkillProgress {
   items: number;
   /** Prerequisites that do not meet the unlock criteria yet (empty unless locked). */
   blockedBy: string[];
+  /** Meets the mastery bar but has not yet shown it again on a later day (retention check pending). */
+  awaitingRetention: boolean;
+  /** When this skill was last practised (ISO), null if never. */
+  lastPracticed: string | null;
+  /** Days without practice after which a mastered skill needs a refresh. */
+  refreshAfterDays: number;
 }
 
 export function measureItems(items: readonly ItemResult[], targetMedianMs: number): SkillMeasures | null {
@@ -57,10 +77,44 @@ export const isOnPace = (m: SkillMeasures | null) => m !== null && m.pace !== nu
 /** Opens the next level: accurate enough AND within the target time. */
 export const meetsUnlock = (m: SkillMeasures | null) => isAccurate(m) && isOnPace(m);
 
-/** Derives every skill's progress from the attempt log (never stored; P6/Architecture §7). */
+const tsOf = (i: ItemResult) => Date.parse(i.tries[0]!.ts);
+const byTime = (items: readonly ItemResult[]) => [...items].sort((a, b) => tsOf(a) - tsOf(b));
+
+/**
+ * Delayed retrieval: the window spans at least RETENTION_GAP_MS, and on the last practice day (the
+ * 24 h before the latest item) first-try accuracy is still at the bar.
+ */
+export function retained(items: readonly ItemResult[]): boolean {
+  const recent = byTime(items).slice(-MEASURE_WINDOW);
+  if (recent.length === 0) return false;
+  const last = tsOf(recent[recent.length - 1]!);
+  if (last - tsOf(recent[0]!) < RETENTION_GAP_MS) return false;
+  const lastDay = recent.filter((i) => last - tsOf(i) < DAY_MS);
+  return lastDay.filter((i) => i.firstTryCorrect).length >= RETENTION_ACCURACY * lastDay.length;
+}
+
+/**
+ * Refresh interval: the number of breaks of at least the first interval the learner already came
+ * back from with a correct first try picks the next, longer interval.
+ */
+export function refreshAfterDays(items: readonly ItemResult[]): number {
+  const sorted = byTime(items);
+  let passed = 0;
+  for (let i = 1; i < sorted.length; i++) {
+    const breakMs = tsOf(sorted[i]!) - tsOf(sorted[i - 1]!);
+    if (breakMs >= REFRESH_INTERVALS_DAYS[0] * DAY_MS && sorted[i]!.firstTryCorrect) passed++;
+  }
+  return REFRESH_INTERVALS_DAYS[Math.min(passed, REFRESH_INTERVALS_DAYS.length - 1)]!;
+}
+
+/**
+ * Derives every skill's progress from the attempt log (never stored; P6/Architecture §7).
+ * `now` (ms) enables the "needs refresh" state; without it no skill is considered stale.
+ */
 export function learnerModel(
   attempts: readonly AttemptEvent[],
   skills: readonly Skill[] = SKILLS,
+  now?: number,
 ): Record<string, SkillProgress> {
   const bySkill = new Map<string, ItemResult[]>();
   for (const item of groupItems(attempts)) {
@@ -75,16 +129,37 @@ export function learnerModel(
   return Object.fromEntries(
     skills.map((s) => {
       const m = measures.get(s.id) ?? null;
-      const items = bySkill.get(s.id)?.length ?? 0;
+      const list = bySkill.get(s.id) ?? [];
+      const items = list.length;
       const blockedBy = s.prerequisites.filter((p) => !meetsUnlock(measures.get(p) ?? null));
+      const sorted = byTime(list);
+      const lastTs = sorted.length ? tsOf(sorted[sorted.length - 1]!) : null;
+      const refreshDays = refreshAfterDays(list);
+      const atBar = isAccurate(m, s.mastery.accuracy) && isOnPace(m) && items >= s.mastery.minAttempts;
+      const awaitingRetention = atBar && !retained(list);
       let state: SkillState;
       if (blockedBy.length > 0) state = 'locked';
       else if (!m) state = 'unassessed';
-      else if (isAccurate(m, s.mastery.accuracy) && isOnPace(m) && items >= s.mastery.minAttempts)
-        state = 'mastered';
+      else if (atBar && !awaitingRetention)
+        state =
+          now !== undefined && lastTs !== null && now - lastTs > refreshDays * DAY_MS
+            ? 'needs_refresh'
+            : 'mastered';
       else if (meetsUnlock(m)) state = 'practicing';
       else state = 'learning';
-      return [s.id, { skillId: s.id, state, measures: m, items, blockedBy }];
+      return [
+        s.id,
+        {
+          skillId: s.id,
+          state,
+          measures: m,
+          items,
+          blockedBy,
+          awaitingRetention: awaitingRetention && blockedBy.length === 0,
+          lastPracticed: sorted.length ? sorted[sorted.length - 1]!.tries[0]!.ts : null,
+          refreshAfterDays: refreshDays,
+        },
+      ];
     }),
   );
 }
@@ -102,7 +177,8 @@ export function gap(m: SkillMeasures | null): number {
 
 /**
  * Weights (summing to 1) for a smart session: mostly the skills being learned (further from the bar ⇒
- * more often), some newly opened next-level skills, and a little review of mastered ones.
+ * more often), some newly opened next-level skills, and a little review of mastered ones, with skills
+ * that need a refresh first.
  */
 export function smartMix(
   progress: Record<string, SkillProgress>,
@@ -111,11 +187,16 @@ export function smartMix(
   const all = Object.values(progress).filter((p) => include(p.skillId));
   const focus = all.filter((p) => p.state === 'learning' || p.state === 'practicing');
   const next = all.filter((p) => p.state === 'unassessed');
-  const review = all.filter((p) => p.state === 'mastered');
+  const review = all.filter((p) => p.state === 'mastered' || p.state === 'needs_refresh');
   const buckets = [
     { share: MIX.focus, skills: focus, weight: (p: SkillProgress) => 0.25 + gap(p.measures) },
     { share: MIX.next, skills: next, weight: () => 1 },
-    { share: MIX.review, skills: review, weight: () => 1 },
+    // A skill due for a refresh is reviewed first (3× a mastered one).
+    {
+      share: MIX.review,
+      skills: review,
+      weight: (p: SkillProgress) => (p.state === 'needs_refresh' ? 3 : 1),
+    },
   ].filter((b) => b.skills.length > 0);
   const total = buckets.reduce((s, b) => s + b.share, 0);
   const out: Record<string, number> = {};

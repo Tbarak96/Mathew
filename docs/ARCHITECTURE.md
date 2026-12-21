@@ -111,12 +111,16 @@ Implemented in `src/adaptive/model.ts` (v0.3.0); `src/app/progress.ts` wires it 
   (diagnose before adapting, PRD P11).
 - **States**: `locked` (a prerequisite does not meet the unlock bar) → `unassessed` (open, < 5 items) →
   `learning` (below the bar) → `practicing` (accuracy ≥ 80% **and** pace ≤ 1) → `mastered` (the skill's
-  own accuracy bar, e.g. 95%, on pace, and at least its `minAttempts` items).
+  own accuracy bar, e.g. 95%, on pace, at least its `minAttempts` items, and a retention check: the
+  window spans ≥ 2 days and the last day's first-try accuracy is ≥ 80%) → `needs_refresh` (mastered,
+  but not practised for longer than its interval: 7 → 14 → 28 days, expanding with each break already
+  survived). `learnerModel(attempts, skills, now)` takes the time from the caller (`Clock` in the UI);
+  without `now` nothing is stale.
   A skill can be locked and still show measures (e.g. from the diagnostic).
 - **Unlocking**: a skill opens when every prerequisite has accuracy ≥ 80% and pace within target. It then
   mixes into smart practice before the current level is mastered, so topics progress in parallel.
 - **Smart mix** (per session): 60% focus (learning + practicing, further from the bar ⇒ more often, weight 0.25 + accuracy gap + pace gap),
-  25% next level (open but unassessed), 15% review (mastered). Empty buckets hand their share to the rest.
+  25% next level (open but unassessed), 15% review (mastered and needs refresh; a skill that needs a refresh weighs 3×). Empty buckets hand their share to the rest.
 - **Later options** (only with evidence): Leitner/FSRS spacing for review, difficulty steps within a
   skill, Elo/BKT. Thresholds are constants in one file and are tuned on benchmark evidence.
 

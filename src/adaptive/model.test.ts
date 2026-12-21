@@ -31,6 +31,13 @@ function items(skillId: string, count: number, opts: { wrong?: number; ms?: numb
     });
   });
 }
+/** Enough correct items over two sessions three days apart: passes the bar and the retention check. */
+const mastered = (skillId: string, lastDay = 4) => [
+  ...items(skillId, 40, { day: 1 }),
+  ...items(skillId, 10, { day: lastDay }),
+];
+const DAY = 24 * 60 * 60 * 1000;
+const at = (day: number) => Date.UTC(2027, 0, day, 12);
 const learnerModel_ = (log: Parameters<typeof learnerModelAll>[0]) => learnerModelAll(log, SKILLS);
 const measure = (...a: Parameters<typeof items>) => measureItems(groupItems(items(...a)), 2500);
 
@@ -91,7 +98,7 @@ describe('learnerModel', () => {
 
   it("mastery needs the skill's own accuracy bar, pace and enough items", () => {
     expect(learnerModel_(items('A.MUL.1', 20))['A.MUL.1']!.state).toBe('practicing'); // too few
-    expect(learnerModel_(items('A.MUL.1', 50))['A.MUL.1']!.state).toBe('mastered');
+    expect(learnerModel_(mastered('A.MUL.1'))['A.MUL.1']!.state).toBe('mastered');
     expect(learnerModel_(items('A.MUL.1', 50, { ms: 3000 }))['A.MUL.1']!.state).toBe('learning');
   });
 
@@ -102,7 +109,45 @@ describe('learnerModel', () => {
   });
 });
 
+describe('retention and refresh', () => {
+  it('a same-day streak at the bar is not mastered until it holds on a later day', () => {
+    const sameDay = learnerModel_(items('A.MUL.1', 50))['A.MUL.1']!;
+    expect(sameDay).toMatchObject({ state: 'practicing', awaitingRetention: true });
+    const nextDay = learnerModel_([...items('A.MUL.1', 45, { day: 1 }), ...items('A.MUL.1', 5, { day: 2 })]);
+    expect(nextDay['A.MUL.1']!.state).toBe('practicing'); // under 2 days apart
+    const later = learnerModel_(mastered('A.MUL.1'))['A.MUL.1']!;
+    expect(later).toMatchObject({ state: 'mastered', awaitingRetention: false });
+  });
+
+  it('a failed retention check (below 80% on the later day) keeps it out of mastered', () => {
+    const log = [...items('A.MUL.1', 45, { day: 1 }), ...items('A.MUL.1', 5, { day: 5, wrong: 2 })];
+    expect(learnerModel_(log)['A.MUL.1']!.state).not.toBe('mastered');
+  });
+
+  it('a mastered skill needs a refresh after 7 days without practice, and returns after one', () => {
+    const log = mastered('A.MUL.1'); // last practised on day 4
+    expect(learnerModelAll(log, SKILLS, at(4) + 6 * DAY)['A.MUL.1']!.state).toBe('mastered');
+    const stale = learnerModelAll(log, SKILLS, at(4) + 8 * DAY)['A.MUL.1']!;
+    expect(stale).toMatchObject({ state: 'needs_refresh', refreshAfterDays: 7 });
+    // Prerequisites stay met: a stale skill never re-locks what it opened.
+    expect(learnerModelAll(log, SKILLS, at(4) + 8 * DAY)['A.DIV.1']!.state).not.toBe('locked');
+    const refreshed = [...log, ...items('A.MUL.1', 5, { day: 13 })];
+    const after = learnerModelAll(refreshed, SKILLS, at(13) + DAY)['A.MUL.1']!;
+    expect(after).toMatchObject({ state: 'mastered', refreshAfterDays: 14 }); // interval expands
+  });
+
+  it('without a clock no skill is considered stale', () => {
+    expect(learnerModel_(mastered('A.MUL.1'))['A.MUL.1']!.state).toBe('mastered');
+  });
+});
+
 describe('smartMix', () => {
+  it('a skill that needs a refresh is reviewed ahead of mastered ones', () => {
+    const log = [...mastered('A.MUL.1', 4), ...mastered('A.ADD.1', 20)];
+    const w = smartMix(learnerModelAll(log, SKILLS, at(20) + 2 * DAY));
+    expect(w['A.MUL.1']!).toBeCloseTo(3 * w['A.ADD.1']!);
+  });
+
   const sum = (w: Record<string, number>) => Object.values(w).reduce((a, b) => a + b, 0);
 
   it('fresh learner: only the open root skills', () => {
@@ -113,7 +158,7 @@ describe('smartMix', () => {
 
   it('mixes focus, next level and review in the planned shares', () => {
     const log = [
-      ...items('A.MUL.1', 50), // mastered → review; opens DIV.1 and SQR.1 (next)
+      ...mastered('A.MUL.1'), // mastered → review; opens DIV.1 and SQR.1 (next)
       ...items('A.ADD.1', 10, { wrong: 2 }), // practicing → focus; opens ADD.2 and SUB.1 (next)
     ];
     const w = smartMix(learnerModel_(log));

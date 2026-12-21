@@ -5,6 +5,16 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.4.4] — Retention check and "needs refresh"
+
+### Added
+
+- "Mastered" now needs a retention check: success again at least two days later, not only a streak
+  in one sitting. Until then the syllabus says the check is pending.
+- New state "needs refresh" (דרוש רענון) for a mastered skill that has not been practised for a while:
+  after 7 days, then 14, then 28 as memory strengthens. Smart practice reviews these skills first.
+- The syllabus summary counts skills that need a refresh.
+
 ## [0.4.3] — Visual refresh
 
 ### Changed
