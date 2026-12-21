@@ -3,7 +3,6 @@ import type { HistoryStore } from '../../storage/store';
 import { t } from '../strings';
 import { APP_VERSION } from '../env';
 import { backupDue, daysSinceBackup } from '../../app/backup';
-import { Icon, type IconName } from './Icon';
 
 interface Props {
   store: HistoryStore;
@@ -35,30 +34,25 @@ export function Home({
   const now = Date.now();
   const remind = count !== null && lastBackup !== undefined && backupDue(lastBackup, now, count);
 
-  const tile = (icon: IconName, label: string, hint: string, onClick: () => void, id: string) => (
-    <button class="tile" onClick={onClick} aria-label={label} aria-describedby={`${id}-hint`}>
-      <span class="tile-icon">
-        <Icon name={icon} />
-      </span>
-      <span class="tile-text">
-        <span class="tile-title">{label}</span>
-        <span class="tile-hint" id={`${id}-hint`}>
+  const entry = (label: string, hint: string, onClick: () => void, id: string) => (
+    <button class="entry" onClick={onClick} aria-label={label} aria-describedby={`${id}-hint`}>
+      <span class="entry-text">
+        <span class="entry-title">{label}</span>
+        <span class="entry-hint" id={`${id}-hint`}>
           {hint}
         </span>
+      </span>
+      <span class="entry-arrow" aria-hidden="true">
+        ←
       </span>
     </button>
   );
 
   return (
     <main class="screen home">
-      <header class="hero">
-        <span class="brand-mark" aria-hidden="true">
-          ∑
-        </span>
-        <div>
-          <h1>{t.appName}</h1>
-          <p class="muted">{t.tagline}</p>
-        </div>
+      <header class="masthead">
+        <h1>{t.appName}</h1>
+        <span class="muted small">{t.tagline}</span>
       </header>
       {remind && (
         <p class="unlocked warn-box" data-testid="backup-reminder" role="status">
@@ -70,34 +64,37 @@ export function Home({
       )}
       <nav class="stack" aria-label={t.appName}>
         <button
-          class="cta"
+          class="today"
           onClick={onPractice}
           aria-label={t.home.practice}
           aria-describedby="practice-hint"
         >
-          <span class="cta-text">
-            <span class="cta-title">{t.home.practice}</span>
-            <span class="cta-hint" id="practice-hint">
-              {t.home.practiceHint}
-            </span>
+          <span class="today-label">{t.home.today}</span>
+          <span class="today-title">
+            <mark>{t.home.practice}</mark>
           </span>
-          <span class="cta-icon">
-            <Icon name="play" />
+          <span class="today-hint" id="practice-hint">
+            {t.home.practiceHint}
+          </span>
+          <span class="today-go" aria-hidden="true">
+            <span>{t.home.start}</span>
+            <span>←</span>
           </span>
         </button>
-        <div class="tiles">
-          {tile('bolt', t.home.warmup, t.home.warmupHint, onWarmup, 'warmup')}
-          {tile('target', t.home.diagnostic, t.home.diagnosticHint, onDiagnostic, 'diagnostic')}
-          {tile('map', t.home.syllabus, t.home.syllabusHint, onSyllabus, 'syllabus')}
-          {tile('chart', t.home.history, t.home.historyHint, onHistory, 'history')}
+        <div class="entries">
+          {entry(t.home.warmup, t.home.warmupHint, onWarmup, 'warmup')}
+          {entry(t.home.syllabus, t.home.syllabusHint, onSyllabus, 'syllabus')}
+          {entry(t.home.diagnostic, t.home.diagnosticHint, onDiagnostic, 'diagnostic')}
+          {entry(t.home.history, t.home.historyHint, onHistory, 'history')}
         </div>
         <div class="quiet-actions">
-          <button class="quiet" onClick={onData}>
-            <Icon name="data" />
+          <button class="link" onClick={onData}>
             {t.home.data}
           </button>
-          <button class="quiet test-button" onClick={onTest} aria-describedby="test-hint">
-            <Icon name="flask" />
+          <span class="muted" aria-hidden="true">
+            ·
+          </span>
+          <button class="link test-button" onClick={onTest} aria-describedby="test-hint">
             {t.home.test}
           </button>
         </div>

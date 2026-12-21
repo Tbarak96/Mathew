@@ -1,10 +1,12 @@
 /** All UI text in one place (Hebrew). */
 export const t = {
   appName: 'Mathew',
-  tagline: 'אימון מתמטי אישי',
+  tagline: 'מחברת אימון מתמטי',
   home: {
     practice: 'תרגול',
-    practiceHint: 'תרגול חכם לפי ההתקדמות שלך, או מיומנות לבחירתך',
+    practiceHint: 'תרגול חכם לפי ההתקדמות שלך, או מיומנות לבחירתך.',
+    today: 'האימון של היום',
+    start: 'להתחיל',
     warmup: 'חימום חשבון (5 דק׳)',
     warmupHint: 'חשבון בעל-פה לפתיחת יום אימון. התרגול הרגיל מתמקד בנושאי המבחן.',
     diagnostic: 'אבחון פתיחה',

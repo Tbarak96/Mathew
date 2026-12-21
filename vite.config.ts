@@ -40,6 +40,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
+      // Precache the self-hosted fonts too, so the app looks the same offline (ADR-0005).
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },
       manifest: {
         name: 'Mathew — אימון מתמטי',
         short_name: 'Mathew',
@@ -48,8 +50,8 @@ export default defineConfig({
         display: 'standalone',
         start_url: '.',
         scope: '.',
-        background_color: '#ffffff',
-        theme_color: '#2f4fc9',
+        background_color: '#f4f2ee',
+        theme_color: '#f4f2ee',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
     }),
