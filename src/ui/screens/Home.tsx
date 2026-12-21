@@ -3,6 +3,7 @@ import type { HistoryStore } from '../../storage/store';
 import { t } from '../strings';
 import { APP_VERSION } from '../env';
 import { backupDue, daysSinceBackup } from '../../app/backup';
+import { Icon, type IconName } from './Icon';
 
 interface Props {
   store: HistoryStore;
@@ -34,11 +35,30 @@ export function Home({
   const now = Date.now();
   const remind = count !== null && lastBackup !== undefined && backupDue(lastBackup, now, count);
 
+  const tile = (icon: IconName, label: string, hint: string, onClick: () => void, id: string) => (
+    <button class="tile" onClick={onClick} aria-label={label} aria-describedby={`${id}-hint`}>
+      <span class="tile-icon">
+        <Icon name={icon} />
+      </span>
+      <span class="tile-text">
+        <span class="tile-title">{label}</span>
+        <span class="tile-hint" id={`${id}-hint`}>
+          {hint}
+        </span>
+      </span>
+    </button>
+  );
+
   return (
     <main class="screen home">
-      <header>
-        <h1>{t.appName}</h1>
-        <p class="muted">{t.tagline}</p>
+      <header class="hero">
+        <span class="brand-mark" aria-hidden="true">
+          ∑
+        </span>
+        <div>
+          <h1>{t.appName}</h1>
+          <p class="muted">{t.tagline}</p>
+        </div>
       </header>
       {remind && (
         <p class="unlocked warn-box" data-testid="backup-reminder" role="status">
@@ -48,31 +68,42 @@ export function Home({
           </button>
         </p>
       )}
-      <nav class="stack">
-        <button class="primary big" onClick={onPractice}>
-          {t.home.practice}
+      <nav class="stack" aria-label={t.appName}>
+        <button
+          class="cta"
+          onClick={onPractice}
+          aria-label={t.home.practice}
+          aria-describedby="practice-hint"
+        >
+          <span class="cta-text">
+            <span class="cta-title">{t.home.practice}</span>
+            <span class="cta-hint" id="practice-hint">
+              {t.home.practiceHint}
+            </span>
+          </span>
+          <span class="cta-icon">
+            <Icon name="play" />
+          </span>
         </button>
-        <button class="big" onClick={onWarmup}>
-          {t.home.warmup}
-        </button>
-        <p class="hint">{t.home.warmupHint}</p>
-        <button class="big" onClick={onDiagnostic}>
-          {t.home.diagnostic}
-        </button>
-        <p class="hint">{t.home.diagnosticHint}</p>
-        <button class="big" onClick={onSyllabus}>
-          {t.home.syllabus}
-        </button>
-        <button class="big" onClick={onHistory}>
-          {t.home.history}
-        </button>
-        <button class="big" onClick={onData}>
-          {t.home.data}
-        </button>
-        <button class="big test-button" onClick={onTest}>
-          {t.home.test}
-        </button>
-        <p class="hint">{t.home.testHint}</p>
+        <div class="tiles">
+          {tile('bolt', t.home.warmup, t.home.warmupHint, onWarmup, 'warmup')}
+          {tile('target', t.home.diagnostic, t.home.diagnosticHint, onDiagnostic, 'diagnostic')}
+          {tile('map', t.home.syllabus, t.home.syllabusHint, onSyllabus, 'syllabus')}
+          {tile('chart', t.home.history, t.home.historyHint, onHistory, 'history')}
+        </div>
+        <div class="quiet-actions">
+          <button class="quiet" onClick={onData}>
+            <Icon name="data" />
+            {t.home.data}
+          </button>
+          <button class="quiet test-button" onClick={onTest} aria-describedby="test-hint">
+            <Icon name="flask" />
+            {t.home.test}
+          </button>
+        </div>
+        <p class="hint center" id="test-hint">
+          {t.home.testHint}
+        </p>
       </nav>
       <footer class="muted small">
         {count !== null && <span data-testid="total-attempts">{t.home.totals(count)}</span>}
