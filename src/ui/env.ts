@@ -53,7 +53,9 @@ export async function saveBackupFile(name: string, content: string): Promise<Sav
   try {
     const file = new File([blob], name, { type: 'application/json' });
     if (detectDevice() === 'mobile' && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: name });
+      // Files only: with a title or text, the iOS Google Drive target saves that text as "Text.txt"
+      // instead of the backup file (seen in the field, v0.4.1).
+      await navigator.share({ files: [file] });
       return 'shared';
     }
     const picker = (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
