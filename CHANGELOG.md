@@ -5,7 +5,7 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
-## [0.4.4] — Retention check and "needs refresh"
+## [0.4.5] — Retention check and "needs refresh"
 
 ### Added
 
@@ -14,6 +14,19 @@ All notable changes to this project are documented here. Format based on
 - New state "needs refresh" (דרוש רענון) for a mastered skill that has not been practised for a while:
   after 7 days, then 14, then 28 as memory strengthens. Smart practice reviews these skills first.
 - The syllabus summary counts skills that need a refresh.
+
+## [0.4.4] — Notebook design
+
+### Changed
+
+- New visual direction chosen by the PM from three mock-ups: a calm "notebook" look. Warm paper
+  background, white rounded sheets, black pill buttons, one teal accent and a highlighter yellow.
+- Headings, problems and big numbers use the Hebrew serif Frank Ruhl Libre, self-hosted (ADR-0005);
+  body text stays on the system font for readability.
+- Home: a masthead, a "today's training" card with one clear start button, and a ruled list of the other
+  activities with one-line explanations.
+- Practice: the problem sits on graph paper; the answer field and feedback use the same serif.
+- New app icon.
 
 ## [0.4.3] — Visual refresh
 

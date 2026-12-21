@@ -205,6 +205,8 @@ interface SessionEvent {
   `dir="ltr"` so `47 − 18 =` and negative numbers render correctly. UI strings live in one module
   (`src/ui/strings.ts`); no i18n framework until a second language is needed.
 - PWA: manifest + service worker (via `vite-plugin-pwa`) for install and offline.
+- Visual design: one stylesheet (`src/ui/styles.css`), "notebook" look. Headings and problems use a
+  self-hosted serif (`src/ui/fonts/`, ADR-0005), precached for offline; body text uses the system font.
 
 ## 9. Tooling
 
