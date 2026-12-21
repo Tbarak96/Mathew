@@ -723,3 +723,16 @@ details[open] > summary ~ * {
   color: var(--primary);
   font-weight: 700;
 }
+
+/* Diagnosis: evidence per error and the next step */
+.evidence {
+  margin: 4px 0 8px;
+  padding-inline-start: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.5;
+}
+.next-step {
+  font-weight: 600;
+}

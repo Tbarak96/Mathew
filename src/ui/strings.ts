@@ -111,6 +111,69 @@ export const t = {
     examples: 'לדוגמה',
     practice: 'תרגול ממוקד בזה',
     unclassified: (n: number) => `${n} טעויות לא התאימו לדפוס מוכר.`,
+    headline: (title: string, count: number, wrong: number) =>
+      wrong > 0
+        ? `הדפוס העיקרי בסבב: ${title}. הוא מסביר ${count} מתוך ${wrong} הטעויות.`
+        : `הדפוס העיקרי בסבב: ${title}.`,
+    whatHappened: 'מה קרה בפועל',
+    andMore: (n: number) => `ועוד ${n}`,
+    selfCorrected: (k: number, n: number) =>
+      k === 0 ? 'אף אחת מהטעויות האלה לא תוקנה בניסיון חוזר.' : `תיקנת לבד ${k} מתוך ${n} בניסיון חוזר.`,
+    recurring: (r: number) => `זה חוזר: ${r} פעמים גם בתרגולים הקודמים. זה דפוס, לא מקרה.`,
+    nextStep: {
+      lesson: (skill: string) => `הצעד הבא: לקרוא את השיעור הקצר על "${skill}", ואז סבב ממוקד של 10 תרגילים.`,
+      lessonNoSkill: 'הצעד הבא: סבב ממוקד של 10 תרגילים, לאט ובדיוק.',
+      drill: (facts: string) => `הצעד הבא: סבבים קצרים של 5 דקות עד שהעובדות האלה עונות מעצמן: ${facts}.`,
+      slow_down:
+        'הצעד הבא: את החומר אתה יודע, כי תיקנת לבד. לפני כל שליחה לבדוק את התשובה פעם אחת (הערכה מהירה או הצבה).',
+      fluency: 'הצעד הבא: סבבים קצרים ומתוזמנים במיומנויות האלה, כמה פעמים בשבוע. הדיוק כבר שם.',
+    },
+    slowSkill: (name: string, median: string, target: string) => `${name}: חציון ${median} מול יעד ${target}`,
+    openLesson: 'לשיעור',
+    unclassifiedItem: (given: string) => `ענית ${given}`,
+    explain: {
+      fact_neighbor: (g: string, d: Record<string, string>) =>
+        d.fact
+          ? `ענית ${g}, וזו התוצאה של ${d.fact}: עובדה סמוכה, לא חישוב שגוי.`
+          : `ענית ${g}: עובדה סמוכה.`,
+      square_as_double: (g: string, d: Record<string, string>) =>
+        `ענית ${g}, כלומר ${d.wrong}. ריבוע הוא מכפלה של המספר בעצמו: ${d.right}.`,
+      carry: (g: string) => `ענית ${g}: הנשיאה מהאחדות לעשרות נשמטה.`,
+      borrow: (g: string) => `ענית ${g}: הפריטה לא בוצעה, או שחוסר הקטן מהגדול בכל ספרה.`,
+      partial_product: (g: string, d: Record<string, string>) =>
+        d.part
+          ? `ענית ${g}, שזה רק ${d.part}. חסר החלק ${d.missing}.`
+          : `ענית ${g}: חלק מהמכפלה הלך לאיבוד. פירוק מלא: ${d.split}.`,
+      wrong_operation: (g: string, d: Record<string, string>) =>
+        d.done
+          ? `ענית ${g}, וזו התוצאה של ${d.done}: פעולה אחרת מהמבוקש.`
+          : `ענית ${g}: נראה שבוצעה פעולה אחרת.`,
+      transposition: (g: string) => `ענית ${g}: הספרות נכונות, אבל בסדר אחר.`,
+      magnitude: (g: string, d: Record<string, string>) =>
+        `ענית ${g}, ${d.direction === 'big' ? 'גדול' : 'קטן'} בהרבה מהתשובה: סדר הגודל השתבש. הערכה מהירה לפני החישוב תופסת את זה.`,
+      decimal_place: (g: string, d: Record<string, string>) =>
+        `ענית ${g}, ${d.direction === 'big' ? 'גדול' : 'קטן'} פי 10 או פי 100 מהתשובה: הנקודה העשרונית זזה.`,
+      slip: (g: string) => `ענית ${g}, קרוב מאוד לתשובה: הדרך נכונה, והפספוס בצעד האחרון.`,
+      wrong_base: (g: string, d: Record<string, string>) =>
+        `ענית ${g}: חילקת בערך החדש (${d.base}) במקום בערך המקורי (${d.right}).`,
+      absolute_change: (g: string, d: Record<string, string>) =>
+        `ענית ${g}, שזה ההפרש עצמו ולא אחוז. חסר שלב: לחלק את ${d.diff} בערך המקורי (${d.from}) ולכפול ב-100.`,
+      additive_percent: (g: string, d: Record<string, string>) =>
+        `בחרת "${g}", כלומר חיברת את האחוזים: ${d.sum}. אחוזים עוקבים מכפילים.`,
+      add_across: (g: string, d: Record<string, string>) =>
+        `ענית ${g}: חיברת מונים ומכנים בנפרד. קודם מכנה משותף: ${d.common}.`,
+      part_vs_whole: (g: string, d: Record<string, string>) =>
+        ({
+          whole: `ענית ${g}, שזה הסך הכולל ולא החלק המבוקש.`,
+          other: `ענית ${g}, שזה החלק השני של היחס.`,
+          unit: `ענית ${g}, שזה "חלק אחד" בלבד. צריך לכפול במספר החלקים של הקבוצה המבוקשת.`,
+          ratio: `ענית ${g}, שזה מספר מתוך היחס ולא כמות.`,
+        })[d.which ?? 'ratio'] + ` השלם מחולק ל-${d.parts} חלקים.`,
+      no_flip: (g: string, d: Record<string, string>) =>
+        `בחרת ${g}. המקדם של x הוא ${d.coef}: בחלוקה במספר שלילי הסימן מתהפך, ובחיובי לא.`,
+      sign_error: (g: string) => `בחרת ${g}: הגבול בגודל הנכון, אבל עם סימן הפוך.`,
+      strictness: (g: string) => `בחרת ${g}: הכיוון נכון, אבל סוג הסימן התחלף (< מול ≤). שוויון נשאר שוויון.`,
+    } as Record<string, (given: string, detail: Record<string, string>) => string>,
     causes: {
       facts: {
         title: 'שליפת עובדות',

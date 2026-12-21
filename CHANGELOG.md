@@ -5,6 +5,20 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.4.1] — Deeper error diagnosis
+
+### Changed
+
+- The end-of-session diagnosis explains every wrong item with its own numbers ("you answered 63: that
+  is 7 × 9, the neighbouring fact"; "you divided by the new value instead of the original").
+- Each finding says how many of those errors you fixed alone on retry, and whether the same kind of
+  error came up in earlier sessions (a pattern, not a one-off).
+- The next step follows from that evidence: a lesson for a missing idea, short drills on the exact facts
+  that slipped, "slow down and check" when you fix most errors yourself, timed rounds when accurate but
+  slow (with your median vs the target). A lesson button opens the matching lesson.
+- Errors that match no known pattern are listed instead of only counted.
+- Explanations never reveal the correct answer.
+
 ## [0.4.0] — Percents, fractions, ratios and inequalities
 
 ### Added
