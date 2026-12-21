@@ -71,7 +71,13 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 - B-050 Linear inequalities early, before other algebra (F14, F23) — done 0.4.0 (I.INEQ.1)
 - B-051 Arithmetic as a 5-minute warm-up; smart practice covers exam topics only (F20, F23) — done 0.4.0
 - B-052 Error log for official questions: source, question id, topic, time, correct, error type; no
-  question text; new store with schema migration (F16, transfer metric) — next
+  question text; new store with schema migration (F16, transfer metric) — done 0.5.0
+- B-059 Study-hours tracking: automatic in-app time, study timer, manual entry, weekly target (F24, habit
+  metric; PM request) — done 0.5.0
+- B-060 Exam dashboard separate from learning (F25, P14; PM request) — done 0.5.0
+- B-061 Calibrated score predictor: once ≥ 3 official practice exams and ≥ 100 logged official
+  questions exist, fit a simple model (official-question accuracy by topic → Quant score) and show a
+  range, never a point; validate on the next practice exam before trusting it (F25)
 - B-053 Timed sets: alert at 2:30 on an item, suggest guess-and-move at 3:00 (F15) — next
 - B-054 D3 number properties (divisibility, primes, GCD/LCM, remainders, odd/even, exponents) with Data
   Sufficiency taught inside it (F14) — v0.5

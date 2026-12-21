@@ -49,9 +49,9 @@ describe.each(factories)('%s store', (_, make) => {
     expect((await store.loadAll()).attempts).toHaveLength(0);
     const parsed = parseExportJson(json);
     if (!parsed.ok) throw new Error(parsed.error);
-    expect(await store.importData(parsed.data)).toEqual({ attempts: 5, sessions: 1 });
+    expect(await store.importData(parsed.data)).toEqual({ attempts: 5, sessions: 1, journal: 0 });
     expect(await store.loadAll()).toEqual(before);
-    expect(await store.importData(parsed.data)).toEqual({ attempts: 0, sessions: 0 });
+    expect(await store.importData(parsed.data)).toEqual({ attempts: 0, sessions: 0, journal: 0 });
     expect(await store.loadAll()).toEqual(before);
   });
 });

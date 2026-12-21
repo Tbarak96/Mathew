@@ -5,14 +5,15 @@ nothing about the learner, and none of their learning data, may leave their devi
 
 ## Threat model (small, honest)
 
-| Asset                                      | Threat                       | Control                                                                                |
-| ------------------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------- |
-| Learning history (attempts, times, errors) | Sent to a server/third party | No backend; CSP `connect-src 'self'`; security guard test bans network APIs            |
-| Learner's personal details                 | Committed to the public repo | Generic docs; security-officer review; CLAUDE.md rule                                  |
-| Secrets (tokens, keys)                     | Committed by mistake         | None needed; gitleaks in CI; GitHub secret scanning + push protection                  |
-| The app code served to the browser         | Injected/malicious script    | CSP `script-src 'self'`, no inline scripts, no `eval`/`innerHTML`; 2 runtime deps only |
-| Exported/imported files                    | Malformed or hostile JSON    | Strict validation on import; CSV cells escaped                                         |
-| Data loss                                  | Browser storage eviction     | `navigator.storage.persist()`; regular export (reminder in v0.2)                       |
+| Asset                                                   | Threat                         | Control                                                                                      |
+| ------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| Learning history (attempts, times, errors)              | Sent to a server/third party   | No backend; CSP `connect-src 'self'`; security guard test bans network APIs                  |
+| Learner's personal details                              | Committed to the public repo   | Generic docs; security-officer review; CLAUDE.md rule                                        |
+| Secrets (tokens, keys)                                  | Committed by mistake           | None needed; gitleaks in CI; GitHub secret scanning + push protection                        |
+| The app code served to the browser                      | Injected/malicious script      | CSP `script-src 'self'`, no inline scripts, no `eval`/`innerHTML`; 2 runtime deps only       |
+| Exported/imported files                                 | Malformed or hostile JSON      | Strict validation on import; CSV cells escaped                                               |
+| Backup/export files (history, study journal, own notes) | Committed or shared by mistake | Files stay with the learner; never commit them; notes are short lessons, never question text |
+| Data loss                                               | Browser storage eviction       | `navigator.storage.persist()`; regular export (reminder in v0.2)                             |
 
 Out of scope for now: shared devices (anyone with the browser profile can see the history), and
 encryption at rest (the browser profile is the trust boundary).

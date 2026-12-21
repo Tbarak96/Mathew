@@ -12,6 +12,8 @@ import { History } from './screens/History';
 import { DataScreen } from './screens/Data';
 import { Syllabus } from './screens/Syllabus';
 import { LessonScreen } from './screens/Lesson';
+import { ErrorLog } from './screens/ErrorLog';
+import { ExamDashboard } from './screens/ExamDashboard';
 
 type Screen =
   | { name: 'home' }
@@ -21,7 +23,9 @@ type Screen =
   | { name: 'history' }
   | { name: 'syllabus' }
   | { name: 'lesson'; skillId: string }
-  | { name: 'data' };
+  | { name: 'data' }
+  | { name: 'errorLog' }
+  | { name: 'exam' };
 
 export function App({ store }: { store: HistoryStore }) {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
@@ -63,6 +67,8 @@ export function App({ store }: { store: HistoryStore }) {
           onSyllabus={() => setScreen({ name: 'syllabus' })}
           onHistory={() => setScreen({ name: 'history' })}
           onData={() => setScreen({ name: 'data' })}
+          onErrorLog={() => setScreen({ name: 'errorLog' })}
+          onExam={() => setScreen({ name: 'exam' })}
         />
       );
     case 'setup':
@@ -118,5 +124,9 @@ export function App({ store }: { store: HistoryStore }) {
       );
     case 'data':
       return <DataScreen store={store} onBack={home} />;
+    case 'errorLog':
+      return <ErrorLog store={store} onBack={home} />;
+    case 'exam':
+      return <ExamDashboard store={store} onBack={home} />;
   }
 }
