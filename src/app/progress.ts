@@ -18,6 +18,24 @@ export async function loadProgress(
   return learnerModel((await store.loadAll()).attempts, undefined, now);
 }
 
+/** Items per skill in the opening diagnostic: enough for first measures (MIN_ITEMS_FOR_MEASURE). */
+export const DIAGNOSTIC_ITEMS_PER_SKILL = 5;
+
+/**
+ * The opening diagnostic covers the skills that are open and not yet mastered (locked skills come
+ * later; mastered ones need no diagnosis). Keeps it short as the syllabus grows (25 skills × 5 = 125).
+ */
+export async function diagnosticConfig(store: HistoryStore, now?: number): Promise<SessionConfig> {
+  const progress = Object.values(await loadProgress(store, now));
+  const open = progress.filter((p) => p.state !== 'locked');
+  const todo = open.filter((p) => p.state !== 'mastered' && p.state !== 'needs_refresh');
+  return {
+    mode: 'diagnostic',
+    skillIds: (todo.length ? todo : open).map((p) => p.skillId),
+    itemsPerSkill: DIAGNOSTIC_ITEMS_PER_SKILL,
+  };
+}
+
 /** Turns a session length into a smart session: skills and weights come from the learner's progress. */
 export async function smartConfig(
   store: HistoryStore,

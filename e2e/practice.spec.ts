@@ -79,8 +79,8 @@ test('AC6: attempts survive a reload mid-session and appear in history', async (
   await expect(row).toContainText('100%');
 });
 
-test('diagnostic: 5 items per skill, all topics, without feedback', async ({ page }) => {
-  const n = 70; // 14 skills × 5
+test('diagnostic: 5 items per open skill, without feedback', async ({ page }) => {
+  const n = 30; // a new learner: 6 open skills × 5
   await page.getByRole('button', { name: 'אבחון פתיחה' }).click();
   await expect(page.getByText('אבחון: אין משוב עד הסוף')).toBeVisible();
   for (let i = 0; i < n; i++) {

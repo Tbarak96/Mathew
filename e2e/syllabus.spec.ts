@@ -101,3 +101,22 @@ test('typed fractions are accepted for percent and fraction items', async ({ pag
   await respond(page);
   await expect(page.getByTestId('feedback')).toHaveText('נכון!');
 });
+
+test('table questions show the data as a table and accept the typed percent', async ({ page }) => {
+  await startPractice(page, /טבלאות עם אחוזים/);
+  await expect(page.getByTestId('item-table').getByRole('row')).toHaveCount(5);
+  await respond(page);
+  await expect(page.getByTestId('feedback')).toHaveText('נכון!');
+});
+
+test('order of operations takes a negative answer on the phone keypad (text input)', async ({ page }) => {
+  await startPractice(page, /סדר פעולות ומספרים שליליים/);
+  await expect(page.getByRole('textbox', { name: 'תשובה' })).toHaveAttribute('inputmode', 'text');
+  await respond(page);
+  await expect(page.getByTestId('feedback')).toHaveText('נכון!');
+});
+
+test('the syllabus has no planned sub-topics left in the first two chapters', async ({ page }) => {
+  await page.getByRole('button', { name: 'סילבוס והתקדמות' }).click();
+  for (const d of ['domain-D1', 'domain-D2']) await expect(page.getByTestId(d)).not.toContainText('בקרוב');
+});

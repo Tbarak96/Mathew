@@ -18,6 +18,8 @@ export interface Item {
   stem?: string;
   /** Multiple choice: exactly 5 options, shown as A–E. */
   choices?: string[];
+  /** Data for table questions (Data Insights style): a header row and data rows, shown as a table. */
+  table?: { header: string[]; rows: string[][] };
   /** Deterministic descriptors for analytics and (later) error classification. */
   features: Record<string, number | boolean>;
 }

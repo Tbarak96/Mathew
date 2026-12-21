@@ -75,6 +75,9 @@ Rules (enforced by an ESLint `no-restricted-imports` config and a CI test):
   terminating decimal / fraction (`toDisplay`); this is also how `correctAnswer` and `userAnswer`
   are stored from v0.4 (integers unchanged, so no schema bump; readers re-parse with `parseFor`). Items may carry a Hebrew `stem` (word problem text);
   `prompt` stays a short, language-neutral form used for logs and tests.
+- Table items (v0.4.6): an item may carry `table` (header + rows of display strings), shown as a
+  data table; `prompt` stays the compact machine-readable form.
+- Opening diagnostic (v0.4.6): 5 items for each open skill that is not mastered (`diagnosticConfig`).
 - Practice scopes (v0.4): smart practice draws from exam topics (D2+); arithmetic (D1) is a separate
   5-minute warm-up. `smartConfig(store, length, scope)` filters the smart mix by `domainOf(skillId)`.
 - `check(item, parsed)` → `{ correct: boolean }`. Never fuzzy, never LLM.

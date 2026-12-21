@@ -16,23 +16,23 @@ baseline (PRD §4), foundations are front-loaded; shares are rebalanced after th
 | D6 Statistics, counting, probability     | 10%                 | v0.6      |
 | D7 Data Insights quant (if Q3 = yes)     | 5% + mocks          | v0.7      |
 
-## D1 — Arithmetic fluency & number sense (MVP covers the first 7)
+## D1 — Arithmetic fluency & number sense (complete in v0.4.6)
 
-| ID      | Skill                                            | Prerequisites    | Target median | Mastery    |
-| ------- | ------------------------------------------------ | ---------------- | ------------- | ---------- |
-| A.ADD.1 | Add 2-digit + 1-digit                            | —                | 2.5 s         | 95% / 30   |
-| A.ADD.2 | Add 2-digit + 2-digit                            | A.ADD.1          | 4 s           | 95% / 30   |
-| A.SUB.1 | Subtract within 100 (2-digit − 1/2-digit)        | A.ADD.1          | 4 s           | 95% / 30   |
-| A.MUL.1 | Multiplication facts 2–12                        | —                | 2.5 s         | 97% / 50   |
-| A.DIV.1 | Division facts (inverse of A.MUL.1)              | A.MUL.1          | 3 s           | 97% / 40   |
-| A.MUL.2 | 2-digit × 1-digit                                | A.MUL.1, A.ADD.2 | 6 s           | 95% / 30   |
-| A.SQR.1 | Squares 1–25                                     | A.MUL.1          | 3 s           | 95% / 30   |
-| A.ADD.3 | Add/subtract 3-digit numbers                     | A.ADD.2, A.SUB.1 | 8 s           | 95% / 30   |
-| A.MUL.3 | 2-digit × 2-digit                                | A.MUL.2          | 15 s          | 90% / 30   |
-| A.DIV.2 | Long division / divide by 1-digit with remainder | A.DIV.1          | 10 s          | 95% / 30   |
-| A.EST.1 | Estimation & order of magnitude                  | A.MUL.2          | 8 s           | within 10% |
-| A.POW.1 | Powers of 2, 3, 5; cubes 1–10                    | A.SQR.1          | 3 s           | 95% / 30   |
-| A.ORD.1 | Order of operations, negatives                   | A.ADD.3          | 8 s           | 95% / 30   |
+| ID      | Skill                                            | Prerequisites    | Target median | Mastery  |
+| ------- | ------------------------------------------------ | ---------------- | ------------- | -------- |
+| A.ADD.1 | Add 2-digit + 1-digit                            | —                | 2.5 s         | 95% / 30 |
+| A.ADD.2 | Add 2-digit + 2-digit                            | A.ADD.1          | 4 s           | 95% / 30 |
+| A.SUB.1 | Subtract within 100 (2-digit − 1/2-digit)        | A.ADD.1          | 4 s           | 95% / 30 |
+| A.MUL.1 | Multiplication facts 2–12                        | —                | 2.5 s         | 97% / 50 |
+| A.DIV.1 | Division facts (inverse of A.MUL.1)              | A.MUL.1          | 3 s           | 97% / 40 |
+| A.MUL.2 | 2-digit × 1-digit                                | A.MUL.1, A.ADD.2 | 6 s           | 95% / 30 |
+| A.SQR.1 | Squares 1–25                                     | A.MUL.1          | 3 s           | 95% / 30 |
+| A.ADD.3 | Add/subtract 3-digit numbers                     | A.ADD.2, A.SUB.1 | 8 s           | 95% / 30 |
+| A.MUL.3 | 2-digit × 2-digit                                | A.MUL.2          | 15 s          | 90% / 30 |
+| A.DIV.2 | Remainder of a division (GMAT asks remainders)   | A.DIV.1          | 12 s          | 90% / 30 |
+| A.EST.1 | Estimation & order of magnitude (closest choice) | A.MUL.2          | 8 s           | 90% / 20 |
+| A.POW.1 | Powers of 2, 3, 5; cubes 1–10                    | A.SQR.1          | 3 s           | 95% / 30 |
+| A.ORD.1 | Order of operations, negatives                   | A.MUL.1, A.SUB.1 | 15 s          | 90% / 30 |
 
 Strategies (v0.3): make-ten, compensation (e.g. 47+38 = 50+35), left-to-right addition, ×5 = ×10÷2,
 ×25 = ×100÷4, ×11 pattern, difference of squares (47×53 = 50²−3²), near-squares.
@@ -52,6 +52,11 @@ Built in v0.4 (answers: integer, decimal, fraction `a/b`, or a letter A–E for 
 | F.FRC.1 | Fraction ↔ percent benchmarks          | —             | 15 s          | 90% / 30 | typed           |
 | F.FRC.2 | Add and subtract fractions             | F.FRC.1       | 40 s          | 90% / 30 | typed           |
 | R.RAT.1 | Ratio: part of a whole                 | —             | 45 s          | 90% / 20 | typed (word)    |
+| P.PCT.4 | Percent word problems (incl. reverse)  | P.PCT.2       | 45 s          | 90% / 20 | typed (word)    |
+| P.PCT.5 | Percents in a table (share, change)    | P.PCT.1       | 60 s          | 90% / 20 | typed (table)   |
+| F.FRC.3 | Multiply and divide fractions          | F.FRC.1       | 30 s          | 90% / 30 | typed           |
+| F.FRC.4 | Compare fractions (greatest of five)   | F.FRC.1       | 45 s          | 90% / 20 | multiple choice |
+| R.RAT.2 | Proportion, map scale, chained ratios  | R.RAT.1       | 60 s          | 90% / 20 | typed (word)    |
 
 Distractors and error tags come from known misconceptions: wrong base, absolute instead of relative
 change, adding successive percents, adding across numerators and denominators, part vs whole, decimal

@@ -28,6 +28,14 @@ const CAUSE_OF: Record<ErrorTag, Cause | null> = {
   no_flip: 'concept',
   sign_error: 'slips',
   strictness: 'slips',
+  quotient_not_remainder: 'concept',
+  power_as_product: 'concept',
+  order_of_ops: 'concept',
+  discount_amount: 'concept',
+  no_reciprocal: 'concept',
+  compare_by_parts: 'concept',
+  chain_ratio: 'concept',
+  inverse_proportion: 'concept',
   other: null,
 };
 

@@ -1,0 +1,425 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`add.3d > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "675",
+      "choices": undefined,
+      "prompt": "357 + 318",
+      "stem": undefined,
+      "table": undefined,
+    },
+    {
+      "answer": "848",
+      "choices": undefined,
+      "prompt": "979 − 131",
+      "stem": undefined,
+      "table": undefined,
+    },
+    {
+      "answer": "661",
+      "choices": undefined,
+      "prompt": "943 − 282",
+      "stem": undefined,
+      "table": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`div.rem > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "3",
+      "choices": undefined,
+      "prompt": "163 ÷ 5 → r",
+      "stem": "מה השארית כשמחלקים 163 ב-5?",
+      "table": undefined,
+    },
+    {
+      "answer": "1",
+      "choices": undefined,
+      "prompt": "292 ÷ 3 → r",
+      "stem": "מה השארית כשמחלקים 292 ב-3?",
+      "table": undefined,
+    },
+    {
+      "answer": "1",
+      "choices": undefined,
+      "prompt": "471 ÷ 5 → r",
+      "stem": "מה השארית כשמחלקים 471 ב-5?",
+      "table": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`est.mag > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "C",
+      "choices": [
+        "1,000,000",
+        "100",
+        "10,000",
+        "1,000",
+        "100,000",
+      ],
+      "prompt": "≈ 358 × 32",
+      "stem": "איזה מספר הכי קרוב לתוצאה? (בלי לחשב במדויק)",
+      "table": undefined,
+    },
+    {
+      "answer": "B",
+      "choices": [
+        "500,000",
+        "50,000",
+        "500",
+        "5,000,000",
+        "5,000",
+      ],
+      "prompt": "≈ 617 × 93",
+      "stem": "איזה מספר הכי קרוב לתוצאה? (בלי לחשב במדויק)",
+      "table": undefined,
+    },
+    {
+      "answer": "B",
+      "choices": [
+        "500",
+        "50,000",
+        "5,000",
+        "5,000,000",
+        "500,000",
+      ],
+      "prompt": "≈ 548 × 84",
+      "stem": "איזה מספר הכי קרוב לתוצאה? (בלי לחשב במדויק)",
+      "table": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`frac.compare > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "A",
+      "choices": [
+        "3/4",
+        "1/5",
+        "3/8",
+        "3/5",
+        "2/4",
+      ],
+      "prompt": "max(3/4, 1/5, 3/8, 3/5, 2/4)",
+      "stem": "איזה מהשברים הוא הגדול ביותר?",
+      "table": undefined,
+    },
+    {
+      "answer": "E",
+      "choices": [
+        "4/8",
+        "2/3",
+        "4/5",
+        "2/5",
+        "7/8",
+      ],
+      "prompt": "max(4/8, 2/3, 4/5, 2/5, 7/8)",
+      "stem": "איזה מהשברים הוא הגדול ביותר?",
+      "table": undefined,
+    },
+    {
+      "answer": "B",
+      "choices": [
+        "2/5",
+        "4/5",
+        "5/7",
+        "2/6",
+        "4/7",
+      ],
+      "prompt": "max(2/5, 4/5, 5/7, 2/6, 4/7)",
+      "stem": "איזה מהשברים הוא הגדול ביותר?",
+      "table": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`frac.muldiv > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "1.5",
+      "choices": undefined,
+      "prompt": "1/2 ÷ 1/3",
+      "stem": undefined,
+      "table": undefined,
+    },
+    {
+      "answer": "4/9",
+      "choices": undefined,
+      "prompt": "1/2 × 8/9",
+      "stem": undefined,
+      "table": undefined,
+    },
+    {
+      "answer": "0.75",
+      "choices": undefined,
+      "prompt": "1/3 ÷ 4/9",
+      "stem": undefined,
+      "table": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`mul.2d2d > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "1184",
+      "choices": undefined,
+      "prompt": "37 × 32",
+      "stem": undefined,
+      "table": undefined,
+    },
+    {
+      "answer": "1455",
+      "choices": undefined,
+      "prompt": "15 × 97",
+      "stem": undefined,
+      "table": undefined,
+    },
+    {
+      "answer": "2726",
+      "choices": undefined,
+      "prompt": "29 × 94",
+      "stem": undefined,
+      "table": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`ord.ops > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "12",
+      "choices": undefined,
+      "prompt": "−4 × (3 − 6)",
+      "stem": undefined,
+      "table": undefined,
+    },
+    {
+      "answer": "34",
+      "choices": undefined,
+      "prompt": "−2 − 9 × (−4)",
+      "stem": undefined,
+      "table": undefined,
+    },
+    {
+      "answer": "-18",
+      "choices": undefined,
+      "prompt": "−3 × (9 − 3)",
+      "stem": undefined,
+      "table": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`pct.table > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "50",
+      "choices": undefined,
+      "prompt": "200 of 60+80+60+200 = ?%",
+      "stem": "לפי הטבלה, איזה אחוז מכלל המכירות הגיע מאזור ירושלים?",
+      "table": {
+        "header": [
+          "אזור",
+          "מכירות",
+        ],
+        "rows": [
+          [
+            "צפון",
+            "60",
+          ],
+          [
+            "מרכז",
+            "80",
+          ],
+          [
+            "דרום",
+            "60",
+          ],
+          [
+            "ירושלים",
+            "200",
+          ],
+        ],
+      },
+    },
+    {
+      "answer": "10",
+      "choices": undefined,
+      "prompt": "100 of 300+250+350+100 = ?%",
+      "stem": "לפי הטבלה, איזה אחוז מכלל המכירות הגיע מאזור ירושלים?",
+      "table": {
+        "header": [
+          "אזור",
+          "מכירות",
+        ],
+        "rows": [
+          [
+            "צפון",
+            "300",
+          ],
+          [
+            "מרכז",
+            "250",
+          ],
+          [
+            "דרום",
+            "350",
+          ],
+          [
+            "ירושלים",
+            "100",
+          ],
+        ],
+      },
+    },
+    {
+      "answer": "50",
+      "choices": undefined,
+      "prompt": "500 of 200+250+50+500 = ?%",
+      "stem": "לפי הטבלה, איזה אחוז מכלל המכירות הגיע מאזור ירושלים?",
+      "table": {
+        "header": [
+          "אזור",
+          "מכירות",
+        ],
+        "rows": [
+          [
+            "צפון",
+            "200",
+          ],
+          [
+            "מרכז",
+            "250",
+          ],
+          [
+            "דרום",
+            "50",
+          ],
+          [
+            "ירושלים",
+            "500",
+          ],
+        ],
+      },
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`pct.word > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "180",
+      "choices": undefined,
+      "prompt": "240 −25% → ?",
+      "stem": "אופניים עולה 240 ₪ ומקבל הנחה של 25%. מה המחיר אחרי ההנחה?",
+      "table": undefined,
+    },
+    {
+      "answer": "150",
+      "choices": undefined,
+      "prompt": "60 is ?% of 40",
+      "stem": "60 הם כמה אחוזים מתוך 40?",
+      "table": undefined,
+    },
+    {
+      "answer": "30",
+      "choices": undefined,
+      "prompt": "12 is ?% of 40",
+      "stem": "12 הם כמה אחוזים מתוך 40?",
+      "table": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`pow.small > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "27",
+      "choices": undefined,
+      "prompt": "3³",
+      "stem": undefined,
+      "table": undefined,
+    },
+    {
+      "answer": "1024",
+      "choices": undefined,
+      "prompt": "2¹⁰",
+      "stem": undefined,
+      "table": undefined,
+    },
+    {
+      "answer": "1024",
+      "choices": undefined,
+      "prompt": "2¹⁰",
+      "stem": undefined,
+      "table": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;
+
+exports[`ratio.prop > golden snapshot (bump version if this changes) 1`] = `
+{
+  "items": [
+    {
+      "answer": "72",
+      "choices": undefined,
+      "prompt": "3 → 27, 8 → ?",
+      "stem": "3 מחברות עולות 27 ₪. כמה יעלו 8 מחברות באותו מחיר?",
+      "table": undefined,
+    },
+    {
+      "answer": "95",
+      "choices": undefined,
+      "prompt": "9 → 45, 19 → ?",
+      "stem": "9 מחברות עולות 45 ₪. כמה יעלו 19 מחברות באותו מחיר?",
+      "table": undefined,
+    },
+    {
+      "answer": "40",
+      "choices": undefined,
+      "prompt": "9 → 36, 10 → ?",
+      "stem": "9 מחברות עולות 36 ₪. כמה יעלו 10 מחברות באותו מחיר?",
+      "table": undefined,
+    },
+  ],
+  "version": 1,
+}
+`;

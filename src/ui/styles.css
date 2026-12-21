@@ -932,3 +932,16 @@ details[open] > summary ~ * {
     transition: none !important;
   }
 }
+
+/* Table questions (percents in a table) */
+.data-table {
+  margin-inline: auto;
+  border-collapse: collapse;
+  font-size: 1.05rem;
+}
+.data-table th,
+.data-table td {
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}

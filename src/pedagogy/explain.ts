@@ -127,6 +127,12 @@ export function explainTag(item: Item, answer: Rational, tag: ErrorTag): Detail 
     case 'sign_error':
     case 'strictness':
       return { chosen: answerText(item, answer), coef: signed(n(f, 'coef')) };
+    case 'power_as_product':
+      return { base: String(n(f, 'base')), exp: String(n(f, 'exp')) };
+    case 'compare_by_parts':
+      return {
+        why: Number(answer.num) === n(f, 'maxNumIndex') ? 'num' : 'den',
+      };
     default:
       return {};
   }
