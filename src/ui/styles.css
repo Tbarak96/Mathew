@@ -809,6 +809,12 @@ ul.plain {
   background: var(--ok-tint);
   border-color: transparent;
 }
+.badge-needs_refresh {
+  color: var(--warn);
+  background: transparent;
+  border-color: currentColor;
+  border-style: dashed;
+}
 details > summary {
   cursor: pointer;
   list-style: none;

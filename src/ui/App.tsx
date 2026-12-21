@@ -38,7 +38,7 @@ export function App({ store }: { store: HistoryStore }) {
   const start = async (base: SessionConfig, test = false, smart: Scope | null = null) => {
     setLastConfig({ config: base, test, smart });
     // Smart sessions read the real progress (read-only, also for test sessions) to pick skills.
-    const config = smart ? await smartConfig(store, base, smart) : base;
+    const config = smart ? await smartConfig(store, base, smart, systemClock.now()) : base;
     const session = await PracticeSession.start(config, {
       store: test ? createMemoryStore() : store,
       clock: systemClock,

@@ -98,7 +98,13 @@ discrete math / proofs. Will require a symbolic engine (CAS) decision (ADR).
 - A skill **unlocks** when every prerequisite has accuracy ≥ 80% and pace within target; it then mixes
   into smart practice.
 - A skill is **mastered** when it meets its own accuracy bar (column "Mastery") on pace, with at least
-  the "Mastery" item count; mastered skills get review items.
+  the "Mastery" item count, **and** passes a retention check: the 20-item window spans at least 2 days
+  and first-try accuracy on the last practice day is ≥ 80% (delayed retrieval, not a same-day streak).
+  Until then it stays "practicing" with a note that the retention check is pending.
+- A mastered skill not practised for longer than its refresh interval becomes **needs refresh**
+  ("דרוש רענון"). Intervals expand with each break the learner has already come back from correctly:
+  7 → 14 → 28 days (spaced repetition; review gaps of 1–4 weeks suit a retention horizon of months).
+  Needs-refresh skills keep their prerequisites met and get 3× the review weight in smart practice.
 - The learner-facing syllabus (domains → topics → skills, planned topics included) lives in
   `src/curriculum/syllabus.ts` and must place every skill in exactly one topic (tested).
 - Target times are initial guesses; they are recalibrated after the week-1 diagnostic.

@@ -10,9 +10,12 @@ export const WARMUP_MS = 5 * 60_000;
 
 const inScope = (scope: Scope) => (id: string) => (domainOf(id) === WARMUP_DOMAIN) === (scope === 'warmup');
 
-/** Every skill's derived progress (state, accuracy, pace) from the stored log. */
-export async function loadProgress(store: HistoryStore): Promise<Record<string, SkillProgress>> {
-  return learnerModel((await store.loadAll()).attempts);
+/** Every skill's derived progress (state, accuracy, pace) from the stored log, as of `now` (ms). */
+export async function loadProgress(
+  store: HistoryStore,
+  now?: number,
+): Promise<Record<string, SkillProgress>> {
+  return learnerModel((await store.loadAll()).attempts, undefined, now);
 }
 
 /** Turns a session length into a smart session: skills and weights come from the learner's progress. */
@@ -20,8 +23,9 @@ export async function smartConfig(
   store: HistoryStore,
   length: Pick<SessionConfig, 'itemCount' | 'durationMs'>,
   scope: Scope = 'topics',
+  now?: number,
 ): Promise<SessionConfig> {
-  const weights = smartMix(await loadProgress(store), inScope(scope));
+  const weights = smartMix(await loadProgress(store, now), inScope(scope));
   return {
     mode: 'practice',
     skillIds: Object.keys(weights),
