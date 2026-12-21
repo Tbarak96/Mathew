@@ -5,6 +5,24 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.5.0] — Error log, study hours and exam dashboard
+
+### Added
+
+- Error log for official questions (Official Guide, official practice exams): source, question
+  reference, topic, time, correct / guessed / wrong, the reason in your own words from a short list, and
+  an optional lesson. No question text is stored. Questions that went wrong or were guessed stay on a
+  "go back to these" list until a later try is correct; a pattern list counts the reasons.
+- Study hours: time answering in Mathew is counted automatically; study elsewhere is counted with a
+  start/stop study timer (it survives closing the app and shows on the home screen while it runs) or
+  entered by hand. Time in Mathew while the timer runs is not counted twice.
+- Exam dashboard, opened from a quiet link on the home screen and kept apart from the learning screens:
+  hours per week for 8 weeks against a weekly target (default 8, editable), syllabus coverage,
+  accuracy and time on official questions by topic (first tries only, with an 80% range), practice-exam
+  scores, and a score predictor that honestly shows no number until there is enough data to calibrate one.
+- Export files are now version 3 and include the journal; older files still import. Full reset also
+  clears the journal.
+
 ## [0.4.6] — First two chapters complete
 
 ### Added

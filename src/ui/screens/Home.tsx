@@ -13,6 +13,8 @@ interface Props {
   onSyllabus: () => void;
   onHistory: () => void;
   onData: () => void;
+  onErrorLog: () => void;
+  onExam: () => void;
 }
 
 export function Home({
@@ -24,12 +26,16 @@ export function Home({
   onSyllabus,
   onHistory,
   onData,
+  onErrorLog,
+  onExam,
 }: Props) {
   const [count, setCount] = useState<number | null>(null);
   const [lastBackup, setLastBackup] = useState<string | null | undefined>(undefined);
+  const [timerStart, setTimerStart] = useState<string | null>(null);
   useEffect(() => {
     store.loadAll().then((d) => setCount(new Set(d.attempts.map((a) => a.itemKey)).size));
     store.getLastBackup().then(setLastBackup);
+    store.getSetting('studyTimerStart').then(setTimerStart);
   }, [store]);
   const now = Date.now();
   const remind = count !== null && lastBackup !== undefined && backupDue(lastBackup, now, count);
@@ -62,6 +68,14 @@ export function Home({
           </button>
         </p>
       )}
+      {timerStart && (
+        <p class="timer-chip" role="status" data-testid="home-timer">
+          <span class="live-dot" aria-hidden="true" />{' '}
+          <button class="link" onClick={onExam}>
+            {t.home.timerRunning(Math.max(0, Math.round((now - Date.parse(timerStart)) / 60_000)))}
+          </button>
+        </p>
+      )}
       <nav class="stack" aria-label={t.appName}>
         <button
           class="today"
@@ -83,11 +97,18 @@ export function Home({
         </button>
         <div class="entries">
           {entry(t.home.warmup, t.home.warmupHint, onWarmup, 'warmup')}
+          {entry(t.home.errorLog, t.home.errorLogHint, onErrorLog, 'errorlog')}
           {entry(t.home.syllabus, t.home.syllabusHint, onSyllabus, 'syllabus')}
           {entry(t.home.diagnostic, t.home.diagnosticHint, onDiagnostic, 'diagnostic')}
           {entry(t.home.history, t.home.historyHint, onHistory, 'history')}
         </div>
         <div class="quiet-actions">
+          <button class="link" onClick={onExam} data-testid="exam-link">
+            {t.home.exam}
+          </button>
+          <span class="muted" aria-hidden="true">
+            ·
+          </span>
           <button class="link" onClick={onData}>
             {t.home.data}
           </button>

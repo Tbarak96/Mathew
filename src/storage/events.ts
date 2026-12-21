@@ -1,3 +1,5 @@
+import type { JournalEvent } from './journal';
+
 /**
  * v1: one event per answered item.
  * v2: one event per *try*; `itemKey` groups the tries of one presented item, `tryIndex` is 1-based.
@@ -48,4 +50,6 @@ export interface SessionEvent {
 export interface HistoryData {
   attempts: AttemptEvent[];
   sessions: SessionEvent[];
+  /** Study journal (error log, study time, practice exams). Absent in files from before v0.5.0. */
+  journal?: JournalEvent[];
 }

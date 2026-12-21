@@ -189,12 +189,38 @@ interface SessionEvent {
 }
 ```
 
+The **study journal** (v0.5.0, `src/storage/journal.ts`) is a second append-only log for study that
+happens outside generated practice. A correction is a new event, never an edit.
+
+```ts
+type JournalEvent =
+  | {
+      kind: 'official';
+      source: 'og' | 'practice-exam' | 'other';
+      questionRef: string;
+      topicId: string;
+      timeSec: number | null;
+      outcome: 'correct' | 'guessed' | 'wrong';
+      errorType: ErrorType | null;
+      note: string; /* ≤ 280 chars, the learner's own lesson; never question text */
+    }
+  | { kind: 'study'; date: string; minutes: number; activity: string; startedAt: string | null }
+  | { kind: 'mock'; date: string; quantScore: number /* 60–90 */; correct: number | null };
+// all carry schemaVersion: 1, id, ts, appVersion
+```
+
+- Retries of one official question share `source` + `questionRef`. Exam-context measures use the
+  **first try** only (P9); later tries feed the redo list.
+- Study hours = Mathew answering time (sum of `responseMs`, derived from the attempt log) + journal
+  `study` minutes. Attempts made while the study timer ran are not counted twice.
 - Backend: IndexedDB via the small `idb` wrapper. Writes happen per attempt (NF3). DB v2 adds a
-  `meta` store holding only the last backup time (not an event; event stores unchanged).
+  `meta` store (last backup time and small device settings: running study-timer start, weekly hours
+  target; not events, not exported). DB v3 adds the `journal` store; other stores unchanged.
 - Backup (ADR-0004): the JSON export saved to a place the learner picks (e.g. a Google Drive folder),
   plus a 7-day reminder. The app itself never sends data anywhere. Backup files are plain JSON
   (unencrypted); a full reset keeps only the last-backup timestamp, since the backup file itself still exists.
-- Export: JSON (all events + schema version + app version) and CSV (one row per attempt).
+- Export: JSON (all events + file version + app version) and CSV (one row per attempt). Export file
+  version 3 adds `journal`; files of version 1 and 2 still import (no journal).
 - Import: JSON, idempotent by event id; migrations run on load.
 - **Only exception to append-only:** a full reset that the learner starts from the data screen
   (in-app confirmation + backup prompt). Nothing else ever deletes or edits events.

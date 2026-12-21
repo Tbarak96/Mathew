@@ -1,4 +1,10 @@
 import { SCHEMA_VERSION, type AttemptEvent, type SessionEvent } from './storage/events';
+import {
+  JOURNAL_SCHEMA_VERSION,
+  type MockExamEvent,
+  type OfficialAttemptEvent,
+  type StudyTimeEvent,
+} from './storage/journal';
 
 export function attempt(over: Partial<AttemptEvent> = {}): AttemptEvent {
   return {
@@ -35,6 +41,53 @@ export function session(over: Partial<SessionEvent> = {}): SessionEvent {
     skillIds: ['A.MUL.1'],
     device: 'desktop',
     appVersion: '0.1.0',
+    ...over,
+  };
+}
+
+export function official(over: Partial<OfficialAttemptEvent> = {}): OfficialAttemptEvent {
+  return {
+    schemaVersion: JOURNAL_SCHEMA_VERSION,
+    kind: 'official',
+    id: 'o1',
+    ts: '2027-01-01T10:00:00.000Z',
+    appVersion: '0.5.0',
+    source: 'og',
+    questionRef: 'PS 1',
+    topicId: 'D2.PCT',
+    timeSec: 120,
+    outcome: 'correct',
+    errorType: null,
+    note: '',
+    ...over,
+  };
+}
+
+export function study(over: Partial<StudyTimeEvent> = {}): StudyTimeEvent {
+  return {
+    schemaVersion: JOURNAL_SCHEMA_VERSION,
+    kind: 'study',
+    id: 'st1',
+    ts: '2027-01-01T11:00:00.000Z',
+    appVersion: '0.5.0',
+    date: '2027-01-01',
+    minutes: 60,
+    activity: 'og',
+    startedAt: null,
+    ...over,
+  };
+}
+
+export function mock(over: Partial<MockExamEvent> = {}): MockExamEvent {
+  return {
+    schemaVersion: JOURNAL_SCHEMA_VERSION,
+    kind: 'mock',
+    id: 'm1',
+    ts: '2027-01-01T12:00:00.000Z',
+    appVersion: '0.5.0',
+    date: '2027-01-01',
+    quantScore: 70,
+    correct: null,
     ...over,
   };
 }

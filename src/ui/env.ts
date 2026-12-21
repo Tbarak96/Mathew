@@ -85,3 +85,9 @@ export async function storagePersisted(): Promise<boolean | null> {
     return null;
   }
 }
+
+/** Local calendar day (YYYY-MM-DD) of an ISO time, in the device's time zone. */
+export function localDay(iso: string | number = Date.now()): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}

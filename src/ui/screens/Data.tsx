@@ -49,7 +49,7 @@ export function DataScreen({ store, onBack }: { store: HistoryStore; onBack: () 
     const parsed = parseExportJson(await file.text());
     if (!parsed.ok) return setMessage(t.data.importError(parsed.error));
     const r = await store.importData(parsed.data);
-    setMessage(t.data.imported(r.attempts, r.sessions));
+    setMessage(t.data.imported(r.attempts, r.sessions, r.journal));
   };
 
   const reset = async () => {

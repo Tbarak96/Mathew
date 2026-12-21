@@ -1,9 +1,17 @@
 import { SCHEMA_VERSION, type AttemptEvent, type HistoryData, type SessionEvent } from './events';
+import { isJournalEvent, type JournalEvent } from './journal';
 import { SUPPORTED_SCHEMA_VERSIONS, migrateAttempt, migrateSession } from './migrate';
 
-export interface ExportFile extends HistoryData {
+/**
+ * Version of the export *file*. 1 and 2 followed the attempt schema; 3 (v0.5.0) adds `journal`.
+ * Attempts and sessions inside a v3 file are attempt-schema v2.
+ */
+export const EXPORT_VERSION = 3 as const;
+export const SUPPORTED_EXPORT_VERSIONS: readonly number[] = [...SUPPORTED_SCHEMA_VERSIONS, EXPORT_VERSION];
+
+export interface ExportFile extends Required<HistoryData> {
   format: 'mathew-history';
-  schemaVersion: typeof SCHEMA_VERSION;
+  schemaVersion: typeof EXPORT_VERSION;
   appVersion: string;
   exportedAt: string;
 }
@@ -11,11 +19,12 @@ export interface ExportFile extends HistoryData {
 export function toExportJson(data: HistoryData, appVersion: string, exportedAt: string): string {
   const file: ExportFile = {
     format: 'mathew-history',
-    schemaVersion: SCHEMA_VERSION,
+    schemaVersion: EXPORT_VERSION,
     appVersion,
     exportedAt,
     sessions: [...data.sessions].sort(byKey('startedAt')),
     attempts: [...data.attempts].sort(byKey('ts')),
+    journal: [...(data.journal ?? [])].sort(byKey('ts')),
   };
   return JSON.stringify(file, null, 2);
 }
@@ -37,7 +46,7 @@ export function parseExportJson(text: string): ImportResult {
   }
   if (!isObject(raw) || raw.format !== 'mathew-history')
     return { ok: false, error: 'not a Mathew export file' };
-  if (!SUPPORTED_SCHEMA_VERSIONS.includes(raw.schemaVersion as number))
+  if (!SUPPORTED_EXPORT_VERSIONS.includes(raw.schemaVersion as number))
     return { ok: false, error: `unsupported schema version ${String(raw.schemaVersion)}` };
   if (!Array.isArray(raw.attempts) || !Array.isArray(raw.sessions))
     return { ok: false, error: 'missing data' };
@@ -47,9 +56,20 @@ export function parseExportJson(text: string): ImportResult {
   if (badAttempt >= 0) return { ok: false, error: `invalid attempt at index ${badAttempt}` };
   const badSession = sessions.findIndex((x) => !isSession(x));
   if (badSession >= 0) return { ok: false, error: `invalid session at index ${badSession}` };
+  let journal: unknown[] = [];
+  if (raw.schemaVersion === EXPORT_VERSION) {
+    if (!Array.isArray(raw.journal)) return { ok: false, error: 'missing journal' };
+    journal = raw.journal;
+    const badEntry = journal.findIndex((e) => !isJournalEvent(e));
+    if (badEntry >= 0) return { ok: false, error: `invalid journal entry at index ${badEntry}` };
+  }
   return {
     ok: true,
-    data: { attempts: attempts as AttemptEvent[], sessions: sessions as SessionEvent[] },
+    data: {
+      attempts: attempts as AttemptEvent[],
+      sessions: sessions as SessionEvent[],
+      journal: journal as JournalEvent[],
+    },
   };
 }
 
