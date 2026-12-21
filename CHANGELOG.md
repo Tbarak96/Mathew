@@ -5,6 +5,15 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.4.2] — Fix: iPhone backup to Google Drive saved only the file name
+
+### Fixed
+
+- On iPhone, "Backup now" handed the share sheet the backup file plus its name as a title. The Google
+  Drive app saved the title as a text file ("Text.txt" with one line) instead of the backup. The share
+  now carries only the file. Earlier backups made this way are empty; your history itself was never
+  affected (it stays in the browser), so make a new backup.
+
 ## [0.4.1] — Deeper error diagnosis
 
 ### Changed
