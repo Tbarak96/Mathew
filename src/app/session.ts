@@ -52,6 +52,8 @@ export type SubmitResult =
 
 /** Number of wrong tries after which the UI offers to skip the item. */
 export const SKIP_AFTER_FAILED_TRIES = 2;
+/** Number of wrong tries after which the learner may ask to see the answer (PM decision). */
+export const REVEAL_AFTER_FAILED_TRIES = 1;
 
 /**
  * Frustration control (B-043): a skill counts as a struggle when at least STRUGGLE_MISSES of its last
@@ -237,6 +239,26 @@ export class PracticeSession {
   skip(): void {
     if (!this.canSkip()) throw new Error('cannot skip yet');
     this.finishItem();
+  }
+
+  /** Can the learner ask to see the answer? Practice only, after enough wrong tries. */
+  canReveal(): boolean {
+    return (
+      this.config.mode === 'practice' &&
+      this.current !== null &&
+      this.currentTries >= REVEAL_AFTER_FAILED_TRIES
+    );
+  }
+
+  /**
+   * Shows the answer of the current item and finishes it as not solved (like a skip: its wrong tries
+   * stay recorded and count against first-try accuracy). Returns the answer as it would be typed.
+   */
+  reveal(): { item: Item; answer: string } {
+    if (!this.canReveal()) throw new Error('cannot reveal yet');
+    const item = this.current!;
+    this.finishItem();
+    return { item, answer: formatAnswer(item, item.answer) };
   }
 
   /**

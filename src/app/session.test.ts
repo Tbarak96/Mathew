@@ -95,6 +95,27 @@ describe('PracticeSession', () => {
     expect(s.attempts).toHaveLength(2);
   });
 
+  it('the answer can be revealed only after a wrong try; the item then counts as not solved', async () => {
+    const { deps: d } = deps();
+    const s = await PracticeSession.start({ mode: 'practice', skillIds: ['A.SQR.1'], itemCount: 2 }, d);
+    const item = s.next()!;
+    expect(s.canReveal()).toBe(false);
+    expect(() => s.reveal()).toThrow();
+    await s.submit('0');
+    expect(s.canReveal()).toBe(true);
+    expect(s.reveal()).toEqual({ item, answer: String(item.answer.num) });
+    expect(s.completedItems).toBe(1);
+    expect(s.attempts.every((a) => !a.correct)).toBe(true);
+    expect(s.next()).not.toBe(item);
+  });
+
+  it('never offers the answer in a diagnostic', async () => {
+    const { deps: d } = deps();
+    const s = await PracticeSession.start({ mode: 'diagnostic', skillIds: ['A.SQR.1'], itemsPerSkill: 1 }, d);
+    s.next();
+    expect(s.canReveal()).toBe(false);
+  });
+
   it('rejects unparseable input without recording an attempt', async () => {
     const { store, deps: d } = deps();
     const s = await PracticeSession.start({ mode: 'practice', skillIds: ['A.ADD.1'], itemCount: 1 }, d);
