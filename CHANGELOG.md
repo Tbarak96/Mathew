@@ -5,6 +5,14 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.5.2] — Show the solution after a wrong try
+
+### Added
+
+- After a wrong try in practice a "show solution" button appears. It shows the answer and the skill's
+  lesson; the item is recorded as not solved (its wrong tries count as before) and items of the same
+  skill keep coming. Never offered in a diagnostic.
+
 ## [0.5.1] — Math inside Hebrew text keeps its order
 
 ### Fixed

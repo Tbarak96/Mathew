@@ -49,6 +49,8 @@ export function Practice({
   const [, setTick] = useState(0);
   /** Frustration control: the skill to pause on, shown before the next item (B-043). */
   const [pause, setPause] = useState<string | null>(null);
+  /** The answer shown after the learner asked for it (item already finished as not solved). */
+  const [revealed, setRevealed] = useState<{ item: Item; answer: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const diagnostic = session.config.mode === 'diagnostic';
@@ -109,6 +111,50 @@ export function Practice({
     session.skip();
     advance();
   };
+
+  const reveal = () => {
+    if (timer.current) clearTimeout(timer.current);
+    setRevealed(session.reveal());
+  };
+
+  const afterReveal = () => {
+    setRevealed(null);
+    advance();
+  };
+
+  if (revealed) {
+    const r = revealed.item;
+    const lesson = getLesson(r.skillId);
+    const shown = r.choices ? `${revealed.answer}. ${r.choices[Number(r.answer.num)]}` : revealed.answer;
+    return (
+      <main class="screen practice">
+        {test && <TestBanner />}
+        <section class="card reveal" data-testid="reveal" role="status">
+          {r.stem && (
+            <p class="stem">
+              <MathText text={r.stem} />
+            </p>
+          )}
+          {(!r.stem || r.choices) && (
+            <div class="prompt math small-prompt" dir="ltr">
+              {r.prompt}
+            </div>
+          )}
+          <p>
+            {t.practice.theAnswer}{' '}
+            <b class="math" dir="ltr" data-testid="revealed-answer">
+              {shown}
+            </b>
+          </p>
+          <p class="hint small">{t.practice.revealNote}</p>
+        </section>
+        {lesson && <LessonCard lesson={lesson} />}
+        <button class="primary big" onClick={afterReveal}>
+          {t.practice.next}
+        </button>
+      </main>
+    );
+  }
 
   if (pause) {
     const lesson = getLesson(pause);
@@ -268,6 +314,11 @@ export function Practice({
         {!item.choices && (
           <button class="primary big" type="submit" disabled={busy || feedback === 'correct'}>
             {t.practice.submit}
+          </button>
+        )}
+        {session.canReveal() && feedback !== 'correct' && (
+          <button type="button" class="big" onClick={reveal} data-testid="reveal-button">
+            {t.practice.reveal}
           </button>
         )}
         {session.canSkip() && feedback !== 'correct' && (

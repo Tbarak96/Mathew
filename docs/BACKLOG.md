@@ -78,6 +78,8 @@ Sizes: S ≤ ½ day, M ≈ 1 day, L ≈ 2–3 days.
 - B-061 Calibrated score predictor: once ≥ 3 official practice exams and ≥ 100 logged official
   questions exist, fit a simple model (official-question accuracy by topic → Quant score) and show a
   range, never a point; validate on the next practice exam before trusting it (F25)
+- B-062 "Show solution" after a wrong try: the answer plus the skill's lesson; the item counts as not
+  solved (F3; PM decision) — done 0.5.2
 - B-053 Timed sets: alert at 2:30 on an item, suggest guess-and-move at 3:00 (F15) — next
 - B-054 D3 number properties (divisibility, primes, GCD/LCM, remainders, odd/even, exponents) with Data
   Sufficiency taught inside it (F14) — v0.5

@@ -182,8 +182,17 @@ test('reset history asks for confirmation and clears everything', async ({ page 
   await expect(page.getByTestId('total-attempts')).toHaveText('0 תרגילים נשמרו עד עכשיו');
 });
 
-test('checking an empty answer asks for an answer, not a format', async ({ page }) => {
+test('after a wrong try the answer can be shown; an empty check asks for an answer', async ({ page }) => {
   await startPractice(page, /ריבועים/);
   await page.getByRole('button', { name: 'בדיקה' }).click();
   await expect(page.getByTestId('feedback')).toHaveText('יש להקליד תשובה');
+  await expect(page.getByTestId('reveal-button')).toHaveCount(0); // not before a real try
+  const right = await solve(page);
+  await answer(page, '1');
+  await expect(page.getByTestId('feedback')).toHaveText('לא נכון, נסה שוב');
+  await page.getByTestId('reveal-button').click();
+  await expect(page.getByTestId('revealed-answer')).toHaveText(right);
+  await expect(page.getByTestId('lesson')).toBeVisible();
+  await page.getByRole('button', { name: 'לתרגיל הבא' }).click();
+  await expect(page.getByTestId('progress')).toHaveText('תרגיל 2 מתוך 10');
 });
